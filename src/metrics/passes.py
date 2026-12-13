@@ -89,3 +89,80 @@ def mean_direction(events: pd.DataFrame, squad: str) -> pd.DataFrame:
             "Konzentration R": round(float(np.hypot(sin, cos)), 2),
         })
     return pd.DataFrame(rows)
+
+
+# ---------- Erfolg nach Druck, Länge und Winkel ----------
+
+# Druck-Stufen (Impect-Druck 0-100 in 10er-Schritten). Die Grenze 30 ist config.PRESSURE_THRESHOLD ("unter Druck").
+# Untere Grenze gehört zur Stufe, obere nicht: [0, 10) = 0, [10, 30) = 10-20, [30, 60) = 30-50, [60, 101) = 60-90
+PRESSURE_BINS = [0, 10, 30, 60, 101]
+PRESSURE_LABELS = ["kein (0)", "wenig (10-20)", "mittel (30-50)", "hoch (60+)"]
+
+# Passlängen in Metern
+LENGTH_BINS = [0, 10, 20, 30, 40, np.inf]
+LENGTH_LABELS = ["unter 10 m", "10-20 m", "20-30 m", "30-40 m", "40 m und mehr"]
+
+
+def success_by(passes: pd.DataFrame, column: str, bins: list[float], labels: list[str],
+               success: str = "passSuccess") -> pd.DataFrame:
+    """Erfolgsquote mit 95 %-Intervall pro Stufe einer Zahl (z. B. Druck oder Passlänge).
+
+    column: Spalte, die in Stufen eingeteilt wird. success: Spalte mit True/False (fehlende Werte zählen nicht).
+    """
+    data = passes[passes[column].notna() & passes[success].notna()]
+    groups = pd.cut(data[column], bins=bins, labels=labels, right=False)
+
+    rows = []
+    for label in labels:
+        part = data[groups == label]
+        n, successes = len(part), int(part[success].astype(bool).sum())
+        low, high = wilson_interval(successes, n)
+        rows.append({"Stufe": label, "Pässe": n,
+                     "Erfolg (%)": round(successes / n * 100, 1) if n else np.nan,
+                     "von (%)": round(low * 100, 1) if n else np.nan,
+                     "bis (%)": round(high * 100, 1) if n else np.nan})
+    return pd.DataFrame(rows)
+
+
+def add_receiver_next_pass(events: pd.DataFrame) -> pd.DataFrame:
+    """Für jeden angekommenen Pass: Kommt der nächste Pass des Empfängers an?
+
+    Empfänger = Spieler der Ballannahme (RECEPTION) direkt nach dem Pass.
+    Gezählt wird nur, wenn der Empfänger im selben Ballbesitz selbst den nächsten Pass des Teams spielt.
+    Verliert er den Ball vorher (Dribbling, Zweikampf) oder schiesst, bleibt der Wert leer.
+    """
+    events = events.copy()
+
+    # Empfänger: Spieler des nächsten Events (nur wenn es die Annahme ist, siehe receptionPressure)
+    receiver = events.groupby("matchId").playerName.shift(-1).where(events.receptionPressure.notna())
+
+    # Nächster Pass im selben Ballbesitz: Pässe pro Spiel und Ballbesitz um eins verschieben
+    passes = events[events.actionType == "PASS"]
+    following = passes.groupby(["matchId", "sequenceIndex"])[["playerName", "passSuccess"]].shift(-1)
+
+    # Nur wenn der nächste Pass vom Empfänger kommt
+    same_player = following.playerName == receiver.loc[passes.index]
+    events["receiverNextPassSuccess"] = following.passSuccess.where(same_player)
+    return events
+
+
+def angle_rose(passes: pd.DataFrame, sectors: int = 16) -> pd.DataFrame:
+    """Pässe pro Richtungs-Sektor (z. B. 16 Sektoren à 22.5 Grad) mit Erfolgsquote, für ein Rosendiagramm.
+
+    Sektor 0 liegt um 0 Grad (vorwärts), also von -11.25 bis +11.25 Grad.
+    """
+    data = passes[passes.passAngle.notna() & passes.passSuccess.notna()]
+    width = 360 / sectors
+    # Um eine halbe Sektorbreite verschieben, damit 0 Grad in der Mitte eines Sektors liegt
+    sector = ((data.passAngle + width / 2) % 360 // width).astype(int)
+
+    table = data.groupby(sector).agg(n=("passSuccess", "size"), success=("passSuccess", "mean"))
+    table = table.reindex(range(sectors), fill_value=0)
+    return pd.DataFrame({
+        "Richtung (Grad)": table.index * width,
+        "Pässe": table.n.astype(int).values,
+        "Anteil (%)": (table.n / max(len(data), 1) * 100).round(1).values,
+        "Erfolg (%)": (table.success.astype(float) * 100).round(1).values,
+        "Länge Median (m)": [round(float(data.passDistance[sector == s].median()), 1) if (sector == s).any() else np.nan
+                             for s in range(sectors)],
+    })

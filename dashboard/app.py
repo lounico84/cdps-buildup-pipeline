@@ -17,8 +17,12 @@ from src.config import DATA_PROCESSED, POSSESSION_MIN_PASSES, POSSESSION_MIN_SEC
 from src.events.possession import add_control, control_stats
 from src.features.passes import OUTCOMES
 from src.metrics.buildup import PHASE_LABELS
-from src.metrics.passes import MIN_PASSES, mean_direction, pass_light
+from src.metrics.passes import (
+    LENGTH_BINS, LENGTH_LABELS, MIN_PASSES, PRESSURE_BINS, PRESSURE_LABELS,
+    add_receiver_next_pass, angle_rose, mean_direction, pass_light, success_by,
+)
 from src.metrics.possession import compare_definitions, zone1_outcomes
+from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
 from src.visualization.interactive import (
     own_passes, plot_activity_heatmap, plot_pass_arrows, plot_pass_flows, plot_pass_light,
 )
@@ -32,9 +36,13 @@ st.title("Spielaufbau: Wie kommen wir von Zone 1 nach vorne?")
 def load(folder_name: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Ballbesitze, Events und Spielliste einer Mannschaft laden (zwischengespeichert)."""
     folder = DATA_PROCESSED / folder_name
+    events = pd.read_parquet(folder / "events.parquet")
+    # Kommt der nächste Pass des Empfängers an? (für Druck auf den Empfänger, braucht receptionPressure)
+    if "receptionPressure" in events.columns:
+        events = add_receiver_next_pass(events)
     return (
         pd.read_parquet(folder / "sequences.parquet"),
-        pd.read_parquet(folder / "events.parquet"),
+        events,
         pd.read_csv(folder / "spiele.csv", encoding="utf-8-sig"),
     )
 
@@ -155,6 +163,37 @@ with passes_tab:
 
     # Zusammengefasst: durchschnittliche Richtung pro Feld, Farbe = Anzahl Pässe
     st.plotly_chart(plot_pass_flows(passes, squad, opponent), width="stretch", theme=None)
+
+    # ---- Erfolg nach Druck, Länge und Richtung ----
+    st.subheader("Wann kommen unsere Pässe an?")
+    # Gleiche Filter wie oben, aber ohne "Ausgang": sonst wäre die Erfolgsquote verfälscht
+    all_outcomes = own_passes(events, squad, zones=zones, phases=phases, directions=directions)
+    reference = overall_success(all_outcomes)
+    st.caption(
+        "Filter Startzone, Phase und Passrichtung gelten auch hier, der Filter Ausgang nicht. "
+        "Balken = Anteil angekommen, schwarzer Strich = 95 %-Intervall, gestrichelt = alle Pässe. "
+        f"Grau = weniger als {MIN_PASSES} Pässe. Druck von Impect: 0 = kein Druck, 100 = maximaler Druck."
+    )
+
+    # Druck auf den Passgeber und auf den Empfänger nebeneinander
+    left, right = st.columns(2)
+    left.plotly_chart(plot_success_bars(
+        success_by(all_outcomes, "pressure", PRESSURE_BINS, PRESSURE_LABELS),
+        "Druck auf den Passgeber", f"{squad} | Druck beim Abspielen", "Druck auf den Passgeber", reference,
+    ), width="stretch", theme=None)
+    right.plotly_chart(plot_success_bars(
+        success_by(all_outcomes, "receptionPressure", PRESSURE_BINS, PRESSURE_LABELS, success="receiverNextPassSuccess"),
+        "Druck auf den Empfänger", "Kommt sein nächster Pass an? | nur wenn er selbst weiterspielt",
+        "Druck bei der Ballannahme", reference,
+    ), width="stretch", theme=None)
+
+    # Passlänge und Richtung nebeneinander
+    left, right = st.columns(2)
+    left.plotly_chart(plot_success_bars(
+        success_by(all_outcomes, "passDistance", LENGTH_BINS, LENGTH_LABELS),
+        "Passlänge", f"{squad} | Distanz vom Start zum Ziel", "Passlänge", reference,
+    ), width="stretch", theme=None)
+    right.plotly_chart(plot_angle_rose(angle_rose(all_outcomes), squad), width="stretch", theme=None)
 
 # ---------- Ampel ----------
 with light_tab:
