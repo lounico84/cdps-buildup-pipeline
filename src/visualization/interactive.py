@@ -221,7 +221,7 @@ def plot_pass_arrows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner",
 
 
 def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") -> go.Figure:
-    """Ein Pfeil pro Feld: zeigt in die durchschnittliche Passrichtung, je mehr Pässe, desto dunkler."""
+    """Ein Pfeil pro Feld: zeigt in die durchschnittliche Passrichtung, je mehr Pässe, desto dicker und dunkler."""
     fig = pitch_figure()
 
     # Feld (6 x 4) für jeden Pass bestimmen
@@ -241,14 +241,15 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
     if cells.empty:
         return fig
 
-    # Farbe nach Anzahl Pässe (hell = wenige, dunkel = viele), Pfeile immer gleich lang
+    # Je mehr Pässe, desto dicker und dunkler der Pfeil (alle gleich lang)
     most = cells.n.max()
     for cell in cells.itertuples():
         share = cell.n / most
         color = "#cde2fb" if share < 0.25 else "#5598e7" if share < 0.5 else "#256abf" if share < 0.75 else "#0d366b"
+        width = 2 + 10 * share
         dx, dy = 7 * np.cos(cell.angle), 7 * np.sin(cell.angle)
         fig.add_annotation(x=cell.x + dx, y=cell.y + dy, ax=cell.x - dx, ay=cell.y - dy, xref="x", yref="y",
-                           axref="x", ayref="y", showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=3, arrowcolor=color)
+                           axref="x", ayref="y", showarrow=True, arrowhead=2, arrowsize=0.8, arrowwidth=width, arrowcolor=color)
 
     # Unsichtbare Punkte in der Feldmitte für den Tooltip, Farbskala als Legende
     hover = [f"Zone {c.zone} | {c.side}<br>{c.n} Pässe | {c.success:.0%} angekommen<br>"
@@ -262,7 +263,7 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
     fig.update_layout(title=dict(
         text=f"<b>Passströme</b><br><span style='font-size:13px;color:{INK_SECONDARY}'>"
              f"{squad} | {len(passes)} Pässe | Spielrichtung →<br>"
-             f"Pfeil = durchschnittliche Richtung ab diesem Feld | dunkler = mehr Pässe</span>", x=0.01, xanchor="left", font=dict(size=18)))
+             f"Pfeil = durchschnittliche Richtung ab diesem Feld | dicker und dunkler = mehr Pässe</span>", x=0.01, xanchor="left", font=dict(size=18)))
     return fig
 
 
