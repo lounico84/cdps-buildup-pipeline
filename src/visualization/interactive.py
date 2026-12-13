@@ -141,10 +141,15 @@ def plot_activity_heatmap(events: pd.DataFrame, squad: str, opacity: float = 0.8
     return fig
 
 
-# Passpfeile: Farbe, Linie und Zeichen am Ziel zeigen das Ergebnis (nicht nur die Farbe)
-RESULT_STYLE = {
+# Passpfeile: Farbe, Linie und Zeichen am Ziel zeigen den Ausgang (nicht nur die Farbe).
+# Angekommen = durchgezogene Linie, alles andere gepunktet
+OUTCOME_STYLE = {
     "angekommen": dict(color="#2a78d6", dash="solid", symbol="circle"),
-    "misslungen": dict(color="#d03b3b", dash="dot", symbol="x"),
+    "angekommen unter Druck": dict(color="#eda100", dash="solid", symbol="diamond"),
+    "beim Gegner": dict(color="#d03b3b", dash="dot", symbol="x"),
+    "ins Aus / Abseits": dict(color="#898781", dash="dot", symbol="square-open"),
+    "geblockt / umkämpft": dict(color="#6250d6", dash="dot", symbol="triangle-up"),
+    "unklar": dict(color="#c3c2b7", dash="dot", symbol="circle-open"),
 }
 
 # Blau von hell nach dunkel für die Häufigkeit der Passströme
@@ -163,8 +168,8 @@ def minute(seconds: float) -> int:
 
 
 def own_passes(events: pd.DataFrame, squad: str, zones: list[int] | None = None, phases: list[str] | None = None,
-               result: str = "Alle", directions: list[str] | None = None) -> pd.DataFrame:
-    """Pässe des Teams mit Ball, gefiltert nach Startzone, Phase, Ergebnis und Richtung."""
+               outcomes: list[str] | None = None, directions: list[str] | None = None) -> pd.DataFrame:
+    """Pässe des Teams mit Ball, gefiltert nach Startzone, Phase, Ausgang und Richtung."""
     passes = events[(events.squadName == squad) & events.inPossession & events.passDirection.notna()
                     & events.endAdjCoordinatesX.notna()]
     if zones:
@@ -173,46 +178,44 @@ def own_passes(events: pd.DataFrame, squad: str, zones: list[int] | None = None,
         passes = passes[passes.phase.isin(phases)]
     if directions:
         passes = passes[passes.passDirection.isin(directions)]
-    if result == "Erfolgreich":
-        passes = passes[passes.passSuccess.astype(bool)]
-    elif result == "Misslungen":
-        passes = passes[~passes.passSuccess.astype(bool)]
+    if outcomes:
+        passes = passes[passes.passOutcome.isin(outcomes)]
     return passes
 
 
 def plot_pass_arrows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner", opacity: float = 0.6) -> go.Figure:
-    """Jeder Pass als Linie vom Start zum Ziel. Ergebnis gut erkennbar: blau durchgezogen mit Punkt = angekommen,
-    rot gepunktet mit Kreuz = misslungen. Die Richtung wird im Dashboard über einen Filter gewählt."""
+    """Jeder Pass als Linie vom Start zum Ziel. Farbe, Linie und Zeichen am Ziel zeigen den Ausgang:
+    angekommen, angekommen unter Druck, beim Gegner, ins Aus / Abseits, geblockt / umkämpft."""
     fig = pitch_figure()
-    success = passes.passSuccess.astype(bool)
 
-    for label, style in RESULT_STYLE.items():
-        part = passes[success] if label == "angekommen" else passes[~success]
+    for outcome, style in OUTCOME_STYLE.items():
+        part = passes[passes.passOutcome == outcome]
         if part.empty:
             continue
 
-        # Alle Linien in einer Spur: Start, Ziel, Lücke (NaN), nächster Pass ...
+        # Alle Linien eines Ausgangs in einer Spur: Start, Ziel, Lücke (NaN), nächster Pass ...
         x = np.column_stack([part.startAdjCoordinatesX, part.endAdjCoordinatesX, np.full(len(part), np.nan)]).ravel()
         y = np.column_stack([part.startAdjCoordinatesY, part.endAdjCoordinatesY, np.full(len(part), np.nan)]).ravel()
         fig.add_trace(go.Scatter(x=x, y=y, mode="lines", line=dict(color=style["color"], width=1.5, dash=style["dash"]),
-                                 opacity=opacity, hoverinfo="skip", legendgroup=label, showlegend=False))
+                                 opacity=opacity, hoverinfo="skip", legendgroup=outcome, showlegend=False))
 
-        # Zeichen am Ziel: Punkt = angekommen, Kreuz = misslungen (Tooltip mit Details)
-        hover = [f"{p}<br>{d} | {label}<br>Minute {minute(t)}"
-                 for p, d, t in zip(part.playerName, part.passDirection, part.gameTimeInSec)]
+        # Zeichen am Ziel mit Tooltip (Spieler, Richtung, Ausgang, Druck bei der Annahme, Minute)
+        hover = [f"{p}<br>{d} | {outcome}" + (f" (Druck {rp:.0f})" if pd.notna(rp) else "") + f"<br>Minute {minute(t)}"
+                 for p, d, rp, t in zip(part.playerName, part.passDirection, part.receptionPressure, part.gameTimeInSec)]
         fig.add_trace(go.Scatter(
-            x=part.endAdjCoordinatesX, y=part.endAdjCoordinatesY, mode="markers", name=f"{label} ({len(part)})",
-            marker=dict(color=style["color"], size=8, symbol=style["symbol"], line=dict(color=SURFACE, width=1)),
-            opacity=min(1.0, opacity + 0.3), text=hover, hovertemplate="%{text}<extra></extra>", legendgroup=label,
+            x=part.endAdjCoordinatesX, y=part.endAdjCoordinatesY, mode="markers", name=f"{outcome} ({len(part)})",
+            marker=dict(color=style["color"], size=8, symbol=style["symbol"], line=dict(color=style["color"], width=1.5)),
+            opacity=min(1.0, opacity + 0.3), text=hover, hovertemplate="%{text}<extra></extra>", legendgroup=outcome,
         ))
 
+    arrived = passes.passOutcome.isin(["angekommen", "angekommen unter Druck"]).mean() if len(passes) else 0
     add_teams(fig, squad, opponent)
     fig.update_layout(
         title=dict(text=f"<b>Wohin spielen wir die Pässe?</b><br><span style='font-size:13px;color:{INK_SECONDARY}'>"
-                        f"{squad} | {len(passes)} Pässe | {success.mean():.0%} angekommen | Spielrichtung →<br>"
-                        f"Blau mit Punkt = angekommen | Rot gepunktet mit Kreuz = misslungen</span>",
+                        f"{squad} | {len(passes)} Pässe | {arrived:.0%} beim Mitspieler angekommen | Spielrichtung →<br>"
+                        f"Durchgezogen = angekommen | gepunktet = nicht angekommen | Legende anklicken zum Ein-/Ausblenden</span>",
                    x=0.01, xanchor="left", font=dict(size=18)),
-        legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center", title_text="Anklicken zum Ein-/Ausblenden: "),
+        legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center"),
     )
     return fig
 

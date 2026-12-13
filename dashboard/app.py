@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import DATA_PROCESSED, POSSESSION_MIN_PASSES, POSSESSION_MIN_SECONDS
 from src.events.possession import add_control, control_stats
+from src.features.passes import OUTCOMES
 from src.metrics.buildup import PHASE_LABELS
 from src.metrics.passes import MIN_PASSES, mean_direction, pass_light
 from src.metrics.possession import compare_definitions, zone1_outcomes
@@ -59,7 +60,7 @@ squad = folder_name.replace("_", " ")
 sequences, events, matches = load(folder_name)
 
 # Alte Daten ohne die neuen Spalten erkennen
-if "inZone2" not in sequences.columns or "passDirection" not in events.columns:
+if "inZone2" not in sequences.columns or "passOutcome" not in events.columns:
     st.warning("Die Daten sind veraltet. Bitte die Pipeline für diese Mannschaft nochmals ausführen.")
     st.stop()
 
@@ -137,16 +138,16 @@ with possession:
 
 # ---------- Pässe ----------
 with passes_tab:
-    # Filter in einer Reihe: Zone, Phase, Ergebnis, Richtung
+    # Filter in einer Reihe: Zone, Phase, Ausgang, Richtung
     col1, col2, col3, col4 = st.columns(4)
     zones = col1.multiselect("Startzone", [1, 2, 3], default=[1, 2, 3], format_func=lambda z: f"Zone {z}")
     phase_names = col2.multiselect("Phase", list(PHASE_LABELS.values()), default=list(PHASE_LABELS.values()))
-    pass_result = col3.radio("Ergebnis", ["Alle", "Erfolgreich", "Misslungen"], horizontal=True)
+    outcomes = col3.multiselect("Ausgang", OUTCOMES, default=OUTCOMES)
     directions = col4.multiselect("Passrichtung", ["vorwärts", "seitlich", "rückwärts"], default=["vorwärts", "seitlich", "rückwärts"])
 
     # Phasen-Namen zurück in Impect-Werte übersetzen
     phases = [key for key, label in PHASE_LABELS.items() if label in phase_names]
-    passes = own_passes(events, squad, zones=zones, phases=phases, result=pass_result, directions=directions)
+    passes = own_passes(events, squad, zones=zones, phases=phases, outcomes=outcomes, directions=directions)
 
     # Einzelne Passpfeile mit Regler für die Deckkraft
     pass_opacity = st.slider("Deckkraft der Passpfeile", min_value=0.1, max_value=1.0, value=0.5, step=0.05)
