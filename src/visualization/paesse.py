@@ -56,7 +56,7 @@ def plot_pass_arrows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner",
         ))
 
     # Titel mit Anteil angekommen, Legende unter dem Feld
-    arrived = passes.passOutcome.isin(["angekommen", "angekommen unter Druck"]).mean() if len(passes) else 0
+    arrived = passes.passSuccess.astype(float).mean() if len(passes) else 0
     add_teams(fig, squad, opponent)
     fig.update_layout(
         title=title_layout("Wohin spielen wir die Pässe?",
@@ -71,10 +71,10 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
     """Ein Pfeil pro Feld: zeigt in die durchschnittliche Passrichtung, je mehr Pässe, desto dicker und dunkler."""
     fig = pitch_figure()
 
-    # Feld (6 x 4) für jeden Pass bestimmen
+    # Feld (6 in der Länge, 3 in der Breite) für jeden Pass bestimmen
     passes = passes.assign(
-        col=np.clip(np.digitize(passes.startAdjCoordinatesX, X_EDGES[1:-1]), 0, 5),
-        row=np.clip(np.digitize(passes.startAdjCoordinatesY, Y_EDGES[1:-1]), 0, 3),
+        col=np.clip(np.digitize(passes.startAdjCoordinatesX, X_EDGES[1:-1]), 0, len(X_EDGES) - 2),
+        row=np.clip(np.digitize(passes.startAdjCoordinatesY, Y_EDGES[1:-1]), 0, len(Y_EDGES) - 2),
     )
     cells = []
     for (row, col), part in passes.groupby(["row", "col"]):

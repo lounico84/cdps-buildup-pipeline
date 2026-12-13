@@ -43,11 +43,13 @@ OUTCOMES = ["angekommen", "angekommen unter Druck", "geblockt / umkämpft", "ins
 def add_pass_outcome(events: pd.DataFrame, is_pass: pd.Series) -> pd.DataFrame:
     """Ausgang jedes Passes aus dem Ergebnis, dem Empfänger und dem nächsten Event im Spiel.
 
-    - angekommen: beim Mitspieler, Annahme mit Druck unter der Schwelle (config.PRESSURE_THRESHOLD)
-    - angekommen unter Druck: beim Mitspieler, Annahme unter Druck (oder Impect "NEUTRAL" mit Mitspieler)
+    Angekommen heisst überall dasselbe wie passSuccess: Impect-Ergebnis SUCCESS.
+    - angekommen: Ergebnis SUCCESS, Annahme mit Druck unter der Schwelle (config.PRESSURE_THRESHOLD)
+    - angekommen unter Druck: Ergebnis SUCCESS, Annahme unter Druck
+    - geblockt / umkämpft: Impect "NEUTRAL" (Ball umkämpft, auch wenn danach ein Mitspieler ihn hat)
+      oder nächstes Event ist Block, Zweikampf, Foul oder Torhüter-Parade
     - beim Gegner: Gegner fängt ab oder sichert den Ball, auch wenn der Torhüter fängt
     - ins Aus / Abseits: nächstes Event ist "Aus" oder "Abseits"
-    - geblockt / umkämpft: nächstes Event ist Block, Zweikampf, Foul oder Torhüter-Parade
     - unklar: alles andere (z. B. kein Videobild)
     """
     # Nächstes Event im selben Spiel (Events sind nach Spiel und Reihenfolge sortiert)
@@ -70,7 +72,7 @@ def add_pass_outcome(events: pd.DataFrame, is_pass: pd.Series) -> pd.DataFrame:
             is_pass & next_type.isin(["BLOCK", "GROUND_DUEL", "FOUL", "GK_SAVE"]),
             is_pass,
         ],
-        ["angekommen unter Druck", "angekommen", "angekommen unter Druck", "beim Gegner",
+        ["angekommen unter Druck", "angekommen", "geblockt / umkämpft", "beim Gegner",
          "ins Aus / Abseits", "geblockt / umkämpft", "unklar"],
         default=None,
     )

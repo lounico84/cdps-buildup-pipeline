@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import make_events
-from src.config import LONG_PASS_MIN, PRESSURE_THRESHOLD, SHORT_PASS_MAX
+from src.config import LONG_PASS_MIN, PRESSURE_THRESHOLD, SHORT_PASS_MAX, SIDE_EDGE
 from src.preprocessing.prepare import prepare_events
 
 
@@ -54,6 +54,34 @@ def test_pass_outcome():
         # 5. Pass wird geblockt
         {"result": "FAIL", "passReceiverType": None},
         {"actionType": "BLOCK", "result": None, "squadId": 2, "squadName": "Team B"},
+        # 6. Impect NEUTRAL: Ball umkämpft, danach hat ihn ein Mitspieler
+        {"result": "NEUTRAL"},
+        {"actionType": "RECEPTION", "result": None},
     ))
     outcomes = events[events.actionType == "PASS"].passOutcome.tolist()
-    assert outcomes == ["angekommen", "angekommen unter Druck", "beim Gegner", "ins Aus / Abseits", "geblockt / umkämpft"]
+    assert outcomes == ["angekommen", "angekommen unter Druck", "beim Gegner", "ins Aus / Abseits",
+                        "geblockt / umkämpft", "geblockt / umkämpft"]
+
+
+def test_arrived_is_pass_success():
+    """Angekommen (mit oder ohne Druck) gilt genau dann, wenn Impect SUCCESS meldet, auch bei NEUTRAL mit Mitspieler."""
+    events = prepare_events(make_events(
+        {"result": "SUCCESS"}, {"actionType": "RECEPTION", "result": None},
+        {"result": "NEUTRAL"}, {"actionType": "RECEPTION", "result": None},
+        {"result": "FAIL", "passReceiverType": "OPPONENT"},
+    ))
+    passes = events[events.actionType == "PASS"]
+    arrived = passes.passOutcome.isin(["angekommen", "angekommen unter Druck"])
+    assert arrived.tolist() == passes.passSuccess.astype(bool).tolist() == [True, False, False]
+
+
+@pytest.mark.parametrize("y, in_possession, side", [
+    (SIDE_EDGE + 1, True, "links"), (0.0, True, "Mitte"), (-SIDE_EDGE - 1, True, "rechts"),
+    # Team ohne Ball: Impect spiegelt die Koordinaten, die Seite gilt aus Sicht des Teams mit Ball
+    (SIDE_EDGE + 1, False, "rechts"),
+])
+def test_side_from_y(y, in_possession, side):
+    """Seite aus der y-Koordinate mit der Grenze aus config.py, immer aus Sicht des Teams mit Ball."""
+    squad = {} if in_possession else {"squadId": 2, "squadName": "Team B"}
+    events = prepare_events(make_events({"startAdjCoordinatesY": y, **squad}))
+    assert events.startSide.iloc[0] == side

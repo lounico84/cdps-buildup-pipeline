@@ -26,14 +26,14 @@ def plot_activity_heatmap(events: pd.DataFrame, squad: str, opacity: float = 0.8
 
     # Text für den Tooltip pro Feld
     x_centers = (X_EDGES[:-1] + X_EDGES[1:]) / 2
-    y_centers = (Y_EDGES[:-1] + Y_EDGES[1:]) / 2
     hover = [[f"Zone {zone_of(x)} | {Y_NAMES[row]}<br>{int(counts[row, col])} Aktionen | {shares[row, col]:.0%}"
-              for col, x in enumerate(x_centers)] for row in range(len(y_centers))]
+              for col, x in enumerate(x_centers)] for row in range(len(Y_NAMES))]
 
-    # Heatmap auf dem Spielfeld, Anteil als Zahl in jedem Feld
+    # Heatmap auf dem Spielfeld, Anteil als Zahl in jedem Feld.
+    # x und y als Feldgrenzen (ein Wert mehr als Felder), weil die Streifen verschieden breit sind
     fig = pitch_figure()
     fig.add_trace(go.Heatmap(
-        x=x_centers, y=y_centers, z=shares,
+        x=X_EDGES, y=Y_EDGES, z=shares,
         colorscale=GREENS, zmin=0, opacity=opacity,
         xgap=3, ygap=3, showscale=False,
         text=hover, hovertemplate="%{text}<extra></extra>",

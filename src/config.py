@@ -36,16 +36,9 @@ ZONE_EDGES = [PITCH_X_MIN, -17.5, 17.5, PITCH_X_MAX]
 
 # ---------- Seiten ----------
 
-# Impect-Bahnen zusammengefasst zu links / Mitte / rechts (aus Sicht des Teams mit Ball)
-SIDES = {
-    "LEFT_WING": "links",
-    "LEFT_HALF_SPACE": "links",
-    "CENTER": "Mitte",
-    "RIGHT_HALF_SPACE": "rechts",
-    "RIGHT_WING": "rechts",
-}
-
-# Grenze zwischen Mitte und Seite in Metern von der Mittelachse (positives y = links aus Sicht des Teams mit Ball)
+# Grenze zwischen Mitte und Seite in Metern von der Mittelachse (positives y = links aus Sicht des Teams mit Ball).
+# Gleiche Grenze wie die Impect-Bahn CENTER (geprüft mit den Daten: CENTER reicht von -9.1 bis 9.1 m).
+# Halbräume (bis 20.2 m) und Flügel zählen zusammen als links bzw. rechts
 SIDE_EDGE = 9.15
 
 # Bereich und Mitte jeder Seite auf der y-Achse (für Grafiken)
@@ -72,6 +65,10 @@ LONG_PASS_MIN = 30
 # Pässe, die unabhängig von der Länge als langer oder hoher Ball zählen
 LONG_PASS_ACTIONS = ["CHIPPED_PASS", "DIAGONAL_PASS", "SHORT_AERIAL_PASS", "HIGH_CROSS"]
 
+# Standards, die wie ein Pass nach Länge eingeteilt werden und als Versuch aus Zone 1 zählen
+# (z. B. ein langer Abstoss direkt in Zone 2). Ecken starten nie in Zone 1
+SET_PIECE_PASSES = ["GOAL_KICK", "FREE_KICK", "THROW_IN"]
+
 # Passlängen-Stufen für die Grafik "Erfolg nach Passlänge"
 LENGTH_BINS = [0, 10, 20, LONG_PASS_MIN, 40, np.inf]
 LENGTH_LABELS = ["unter 10 m", "10-20 m", "20-30 m", "30-40 m", "40 m und mehr"]
@@ -82,6 +79,35 @@ FORWARD_MAX_DEG = 45
 
 # Zur Mitte bzw. nach aussen, wenn sich der Abstand zur Mittelachse um mindestens so viele Meter ändert
 CENTER_TOLERANCE_M = 2
+
+
+# ---------- Ballbesitz: Start und Ende ----------
+
+# Wie beginnt ein Ballbesitz? Erste eigene Aktion (Impect actionType) und Name im Dashboard.
+# Alle anderen Aktionen (z. B. Dribbling, Pass, Ballannahme) zählen als START_TYPE_OTHER
+START_TYPES = {
+    "GOAL_KICK": "Abstoss",
+    "THROW_IN": "Einwurf",
+    "FREE_KICK": "Freistoss / Ecke",
+    "CORNER": "Freistoss / Ecke",
+    "LOOSE_BALL_REGAIN": "Nach Ballgewinn",
+    "INTERCEPTION": "Nach Ballgewinn",
+    "GROUND_DUEL": "Nach Ballgewinn",
+    "GK_CATCH": "Nach Ballgewinn",
+    "CLEARANCE": "Nach Ballgewinn",
+    "BLOCK": "Nach Ballgewinn",
+}
+START_TYPE_OTHER = "Aus dem Spiel"
+
+# Reihenfolge der Starttypen für Filter und Grafiken
+START_TYPE_ORDER = ["Abstoss", "Einwurf", "Freistoss / Ecke", "Nach Ballgewinn", START_TYPE_OTHER]
+
+# Ein Ballbesitz endet mit Ballverlust, wenn danach (gleiche Halbzeit) der Gegner den Ball hat.
+# Ausnahme: Der Ballbesitz hatte einen Abschluss (diese Aktionen)
+SHOT_ACTIONS = ["SHOT", "GOAL"]
+
+# Folge-Events, die keine eigene Aktion sind: Für die letzte Aktion zählt die Aktion davor (z. B. der Pass ins Aus)
+FOLLOW_UP_EVENTS = ["OUT", "OFFSIDE"]
 
 
 # ---------- Statistik ----------

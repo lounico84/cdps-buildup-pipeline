@@ -1,5 +1,8 @@
 import pandas as pd
 
+from src.config import FOLLOW_UP_EVENTS, SHOT_ACTIONS, START_TYPE_OTHER, START_TYPES
+from src.helpers import minute
+
 
 def first_action(own: pd.DataFrame, mask: pd.Series) -> pd.Series | None:
     """Erste Aktion, auf die die Bedingung zutrifft (oder None)."""
@@ -13,8 +16,12 @@ def summarise_sequence(own: pd.DataFrame) -> dict:
     Erwartet Events mit add_zone_features() und add_action_features().
     """
     own = own.reset_index(drop=True)
-    first = own.iloc[0]
+    first, last = own.iloc[0], own.iloc[-1]
     success = own.result == "SUCCESS"
+
+    # Letzte eigene Aktion eines Spielers (z. B. der Pass ins Aus, nicht das Event "Aus" danach)
+    actions = own[own.playerName.notna() & ~own.actionType.isin(FOLLOW_UP_EVENTS)]
+    last_action = actions.iloc[-1] if not actions.empty else last
 
     # Erreichte Zone: Start jeder Aktion, bei erfolgreichen Aktionen auch das Ziel
     reached = own.startZone.where(~success, own[["startZone", "endZone"]].max(axis=1))
@@ -42,6 +49,13 @@ def summarise_sequence(own: pd.DataFrame) -> dict:
     return {
         "squadName": first.attackingSquadName,
         "phase": main_phase,
+        # Wie beginnt der Ballbesitz? (Abstoss, Einwurf, Freistoss / Ecke, Nach Ballgewinn, Aus dem Spiel)
+        "startType": START_TYPES.get(first.actionType, START_TYPE_OTHER),
+        # Wann? Halbzeit und Spielminute am Anfang und am Ende
+        "startPeriod": first.periodId,
+        "startMinute": minute(first.gameTimeInSec),
+        "endPeriod": last.periodId,
+        "endMinute": minute(last.gameTimeInSec),
         "startTime": first.gameTimeInSec,
         "durationSec": own.gameTimeInSec.iloc[-1] - first.gameTimeInSec,
         "actions": len(own),
@@ -68,7 +82,22 @@ def summarise_sequence(own: pd.DataFrame) -> dict:
         "zone3EntryCategory": entry3.actionCategory if entry3 is not None else pd.NA,
         "zone3EntrySide": entry3.startSide if entry3 is not None else pd.NA,
         "zone3EntrySuccess": entry3.result == "SUCCESS" if entry3 is not None else pd.NA,
+        # Wie endet der Ballbesitz? Letzte Aktion mit Spieler, Zone und Druck dort, Abschluss ja / nein
+        "lastPlayer": last_action.playerName,
+        "lastAction": last_action.actionType,
+        "lastZone": last_action.startZone,
+        "lastPressure": last_action.pressure,
+        "lastUnderPressure": bool(last_action.underPressure),
+        "hasShot": bool(own.actionType.isin(SHOT_ACTIONS).any()),
     }
+
+
+def add_ball_loss(sequences: pd.DataFrame) -> pd.DataFrame:
+    """Endet der Ballbesitz mit Ballverlust? Ja, wenn der nächste Ballbesitz (gleiche Halbzeit) dem Gegner gehört
+    und es keinen Abschluss gab."""
+    next_team = sequences.groupby(["matchId", "startPeriod"]).squadName.shift(-1)
+    sequences["endsWithLoss"] = next_team.notna() & (next_team != sequences.squadName) & ~sequences.hasShot
+    return sequences
 
 
 def build_sequences(events: pd.DataFrame) -> pd.DataFrame:
@@ -76,13 +105,15 @@ def build_sequences(events: pd.DataFrame) -> pd.DataFrame:
     # Nur Aktionen des Teams mit Ball, die eine Position haben
     own = events[events.inPossession & events.startZone.notna()]
 
-    # Impect nummeriert die Ballbesitze mit sequenceIndex
+    # Impect nummeriert die Ballbesitze mit sequenceIndex (Reihenfolge im Spiel)
     rows = []
     for (match_id, sequence), group in own.groupby(["matchId", "sequenceIndex"]):
         rows.append({"matchId": match_id, "sequenceIndex": int(sequence), **summarise_sequence(group)})
 
     # Zonen und Anzahl als ganze Zahlen
     sequences = pd.DataFrame(rows)
-    for col in ["startZone", "maxZone", "firstPressureZone", "passesBeforeExit"]:
+    for col in ["startZone", "maxZone", "firstPressureZone", "passesBeforeExit", "lastZone"]:
         sequences[col] = sequences[col].astype("Int64")
-    return sequences
+
+    # Ballverlust am Ende (braucht den nächsten Ballbesitz)
+    return add_ball_loss(sequences)

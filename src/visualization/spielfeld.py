@@ -7,18 +7,19 @@ import numpy as np
 import plotly.graph_objects as go
 from mplsoccer import Pitch
 
-from src.config import ZONE_EDGES
+from src.config import SIDE_EDGE, ZONE_EDGES
 from src.visualization.style import BLUE, FONT, INK, INK_SECONDARY, MUTED, PITCH_LINES, SURFACE
 
 # Masse des Impect-Spielfelds (Ursprung in der Mitte, 105 x 68 m)
 DIM = Pitch(pitch_type="impect").dim
 
-# Felder für Heatmap und Passströme: 6 in der Länge (2 pro Zone), 4 in der Breite
+# Felder für Heatmap und Passströme: 6 in der Länge (2 pro Zone), 3 in der Breite (rechts, Mitte, links).
+# Gleiche Seitengrenze wie überall (config.SIDE_EDGE)
 X_EDGES = np.linspace(DIM.left, DIM.right, 7)
-Y_EDGES = np.linspace(DIM.bottom, DIM.top, 5)
+Y_EDGES = np.array([DIM.bottom, -SIDE_EDGE, SIDE_EDGE, DIM.top])
 
-# Namen der 4 Streifen in der Breite (oben = links aus Sicht des Teams mit Ball)
-Y_NAMES = ["rechts aussen", "rechts innen", "links innen", "links aussen"]
+# Namen der Streifen in der Breite von unten nach oben (oben = links aus Sicht des Teams mit Ball)
+Y_NAMES = ["rechts", "Mitte", "links"]
 
 
 def line(x0: float, y0: float, x1: float, y1: float) -> dict:
