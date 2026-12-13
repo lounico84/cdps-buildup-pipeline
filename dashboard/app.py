@@ -25,9 +25,10 @@ from src.metrics.passes import (
 from src.metrics.possession import compare_definitions, zone1_outcomes
 from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
 from src.visualization.interactive import (
-    own_passes, plot_activity_heatmap, plot_pass_arrows, plot_pass_flows, plot_pass_light,
+    own_passes, plot_activity_heatmap, plot_buildup_phase, plot_pass_arrows, plot_pass_flows, plot_pass_light,
+    plot_side_panel,
 )
-from src.visualization.pitch import opponent_name, plot_buildup, plot_sides
+from src.visualization.pitch import opponent_name
 
 st.set_page_config(page_title="Spielaufbau", layout="wide")
 st.title("Spielaufbau: Wie kommen wir von Zone 1 nach vorne?")
@@ -118,9 +119,22 @@ with overview:
     heatmap = plot_activity_heatmap(events, squad, opacity=opacity, passes_only=what == "Nur Pässe")
     st.plotly_chart(heatmap, width="stretch", theme=None)
 
-    # Spielaufbau (Offensiv / Transition) und Seiten
-    st.pyplot(plot_buildup(sequences, squad))
-    st.pyplot(plot_sides(sequences, squad))
+    # Spielaufbau: Offensiv und Transition nebeneinander
+    st.subheader("Wie weit kommen wir von Zone 1 aus?")
+    st.caption("Anteil der Ballbesitze ab Zone 1, die Zone 2 und Zone 3 erreichen. Mit der Maus auf einen Balken "
+               "zeigen für die Anzahl Ballbesitze.")
+    left, right = st.columns(2)
+    left.plotly_chart(plot_buildup_phase(sequences, squad, "IN_POSSESSION"), width="stretch", theme=None)
+    right.plotly_chart(plot_buildup_phase(sequences, squad, "ATTACKING_TRANSITION"), width="stretch", theme=None)
+
+    # Seiten: raus aus Zone 1 und von Zone 2 in Zone 3
+    st.subheader("Über welche Seite kommen wir nach vorne?")
+    st.caption("Pfeildicke = Anteil der Versuche über diese Seite. Seite = wo der Versuch startet. "
+               "„klappen“ = der Versuch kommt an, „danach in Zone 3“ = der Ballbesitz erreicht später Zone 3. "
+               "Mit der Maus auf einen Pfeil zeigen für mehr Details.")
+    left, right = st.columns(2)
+    left.plotly_chart(plot_side_panel(sequences, squad, "zone1"), width="stretch", theme=None)
+    right.plotly_chart(plot_side_panel(sequences, squad, "zone2"), width="stretch", theme=None)
 
 # ---------- Ballbesitz-Definition ----------
 with possession:
