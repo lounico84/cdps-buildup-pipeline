@@ -1,4 +1,4 @@
-"""Testet die Passrichtung: vorwärts / seitlich / rückwärts und zur Mitte / nach aussen.
+"""Testet Passrichtung (vorwärts / seitlich / rückwärts, zur Mitte / nach aussen) und Ausgang der Pässe.
 
 Start aus dem Projektordner: python -m notebooks.test_paesse
 """
@@ -35,3 +35,11 @@ for col in ["passDirection", "passTowardCenter"]:
     table["erfolgreich"] = (table.erfolgreich.astype(float) * 100).round(1)
     print(f"\n{col} pro Zone (Anzahl und Erfolg in %):")
     print(table.unstack(col))
+
+# Ausgang der Pässe: angekommen, unter Druck, beim Gegner, ins Aus, geblockt
+print("\nAusgang der Pässe pro Zone (Anzahl):")
+print(pd.crosstab(passes.startZone, passes.passOutcome, margins=True, margins_name="Total"))
+
+# Druck bei der Ballannahme (nur angekommene Pässe)
+print("\nDruck bei der Ballannahme (Anzahl angekommene Pässe):")
+print(passes.receptionPressure.value_counts().sort_index())
