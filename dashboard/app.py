@@ -15,8 +15,9 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import (
-    DATA_PROCESSED, HIGH_PRESS_METRES, LENGTH_BINS, LENGTH_LABELS, MIN_MATCHES, MIN_PASSES, POSSESSION_MIN_PASSES,
-    POSSESSION_MIN_SECONDS, PRESSURE_BINS, PRESSURE_LABELS, PRESSURE_THRESHOLD, START_TYPE_ORDER,
+    DATA_PROCESSED, DEFAULT_TEAM, HIGH_PRESS_METRES, LENGTH_BINS, LENGTH_LABELS, MIN_MATCHES, MIN_PASSES,
+    POSSESSION_MIN_PASSES, POSSESSION_MIN_SECONDS, PRESSURE_BINS, PRESSURE_LABELS, PRESSURE_THRESHOLD, ROOT,
+    START_TYPE_ORDER,
 )
 from src.definitions import definitions_table
 from src.events.possession import add_control, control_stats
@@ -39,6 +40,9 @@ from src.visualization.charts import (
     overall_success, plot_angle_rose, plot_match_bars, plot_season, plot_start_types, plot_success_bars,
 )
 from src.visualization.paesse import own_passes, plot_pass_arrows, plot_pass_flows, plot_pass_light
+
+# Glossar mit allen Begriffen (gleiche Datei wie in docs/)
+GLOSSARY = ROOT / "docs" / "glossar.md"
 
 # Spalten, die die aktuelle Pipeline schreibt: fehlen sie, sind die Daten veraltet
 SEQUENCE_COLUMNS = ["inZone2", "exitSide", "zone3EntrySide", "startType", "endsWithLoss", "lastZone"]
@@ -448,6 +452,12 @@ def analysts_tab(sequences: pd.DataFrame, events: pd.DataFrame, squad: str, fold
     st.dataframe(mean_direction(events, squad), hide_index=True)
     show_chart(plot_angle_rose(angle_rose(own_passes(events, squad)), squad))
 
+    # Glossar: Begriffe in Worten (ohne die erste Zeile mit dem Titel)
+    st.subheader("Glossar")
+    if GLOSSARY.exists():
+        with st.expander("Alle Begriffe des Dashboards"):
+            st.markdown(GLOSSARY.read_text(encoding="utf-8").split("\n", 1)[1])
+
     # Alle Werte aus config.py
     st.subheader("Definitionen")
     st.caption("Alle Werte stehen in src/config.py. Werte mit Vorschlag sind mit dem FC St. Gallen abzustimmen.")
@@ -469,7 +479,8 @@ def main() -> None:
         st.stop()
 
     # Mannschaft wählen (angezeigt wird der echte Name aus team.json)
-    folder_name = st.sidebar.selectbox("Mannschaft", teams, format_func=team_name)
+    start = teams.index(DEFAULT_TEAM) if DEFAULT_TEAM in teams else 0
+    folder_name = st.sidebar.selectbox("Mannschaft", teams, index=start, format_func=team_name)
     squad = team_name(folder_name)
     season, season_events, matches = load(folder_name)
 

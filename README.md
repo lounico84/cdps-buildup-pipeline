@@ -2,18 +2,45 @@
 
 Projekt im Modul **Datapipelines im Sport** (Data Science & AI, 2. Semester).
 
-## Idee
+Eine Pipeline für Impect-Eventdaten und ein Dashboard für den Trainer der FC St. Gallen U21
+(1. Liga Classic, Gruppe 3, Saison 26/27).
 
-Impect liefert sehr viele Daten, aber daraus wird nicht ohne Weiteres klar, was im Spiel passiert.
-Wir bauen eine Pipeline und ein Dashboard, die sich auf wenige, aussagekräftige Kennzahlen beschränken.
+**Leitfrage:** Wie kommen wir mit dem Ball von Zone 1 in Zone 2 und Zone 3?
 
-**Leitfrage:** Wie kommen wir mit dem Ball von Zone 1 in Zone 3, und wann entsteht dabei Druck durch den Gegner?
+- **Spielaufbau:** Wie viele Ballbesitze ab Zone 1 erreichen Zone 2 und Zone 3, über welche Seite, mit welchen Pässen?
+- **Gegnerdruck:** Auf welcher Höhe setzt uns der Gegner unter Druck, und was heisst das für den Aufbau?
+- **Offensiv und Transition:** Geordneter Aufbau gegenüber Umschalten nach Ballgewinn.
 
-### Fokus
+![Dashboard, Tab „Auf einen Blick“ (künstliches Testspiel)](docs/bilder/dashboard.png)
 
-- **Spielaufbau:** Ballbesitz, Progression von Zone 1 → Zone 2 → Zone 3
-- **Gegnerdruck:** Auf welcher Höhe presst der Gegner (hoch stehen = früh pressen)?
-- **Phasen:** Offensive und Transition (evtl. Umschaltphasen)
+*Das Bild zeigt das künstliche Testspiel (Team Blau), keine echten Impect-Daten.*
+
+## Die zwei Befehle
+
+```bash
+# 1. Pipeline: Daten für eine Mannschaft aufbereiten (fragt nach Datenquelle und Mannschaft)
+python -m src.pipeline
+
+# 2. Dashboard starten (öffnet sich im Browser)
+python -m streamlit run dashboard/app.py
+```
+
+Die Pipeline schreibt pro Mannschaft vier Dateien nach `data/processed/<Mannschaft>/`
+(`events.parquet`, `sequences.parquet`, `spiele.csv`, `team.json`). Das Dashboard liest nur diese Dateien.
+
+## Dashboard
+
+| Tab | Für wen | Inhalt |
+|---|---|---|
+| Auf einen Blick | Trainer | Drei Kernaussagen und drei Kennzahlen im Vergleich zum Gegner |
+| Saisonverlauf | Trainer | Zone 2 und Zone 3 erreicht pro Spiel, mit Resultat und Ziel |
+| Gegnerdruck | Trainer | Wo wir unter Druck kommen, Druckhöhe pro Gegner, Vergleich hohes Pressing |
+| Spielaufbau | Trainer | Start des Ballbesitzes, Offensiv und Transition, Seiten, Heatmap |
+| Pässe | Trainer | Passpfeile, Passströme, Erfolg nach Druck und Länge, Ampel |
+| Szenen | Trainer, Video | Ballverluste unter Druck und Wege bis Zone 3 mit Minute, als CSV |
+| Für Analysten | Analyst | Kontrollierter Aufbau, Ampel-Raster, Passrichtungen, Glossar, Definitionen |
+
+Begriffe: [docs/glossar.md](docs/glossar.md). Offene Definitionen und Ziele: [docs/abstimmung.md](docs/abstimmung.md).
 
 ## Testen ohne Impect-Zugang
 
@@ -34,32 +61,40 @@ pip install -r requirements.txt
 # 3. Künstliches Testspiel erzeugen (landet in data/raw)
 python -m scripts.testdaten_erstellen
 
-# 4. Pipeline-Schritte anschauen (im Menü das Spiel „Team Blau - Team Rot“ wählen)
-python -m scripts.zonen_anschauen        # Zonen und Druck pro Aktion
-python -m scripts.sequenzen_anschauen    # Ballbesitze: von Zone 1 in Zone 2/3?
+# 4. Pipeline: „Bereits geladene Spiele“ und dann „Team Blau“ wählen
+python -m src.pipeline
 
-# 5. Automatische Tests (brauchen keine Daten)
+# 5. Dashboard starten und links „Team Blau“ wählen
+python -m streamlit run dashboard/app.py
+
+# 6. Automatische Tests (brauchen keine Daten)
 python -m pytest
 ```
 
-Mit Impect-Zugang: Zugangsdaten in `.env` eintragen (Vorlage `.env.example`) und
-`python -m scripts.verbindung_pruefen` ausführen. Das Skript lädt echte Spiele nach `data/raw`.
+Mit Impect-Zugang: Zugangsdaten in `.env` eintragen (Vorlage `.env.example`), dann in der Pipeline
+„Alle Spiele einer Mannschaft von Impect laden“ wählen. Die Rohdaten landen in `data/raw`.
 
 ## Struktur
 
 ```
 data/
-  raw/            Rohdaten von Impect (nicht im Repo)
-  processed/      Aufbereitete Daten (nicht im Repo)
+  raw/              Rohdaten von Impect (nicht im Repo)
+  processed/        Aufbereitete Daten pro Mannschaft (nicht im Repo)
 src/
-  ingestion/      Laden der Impect-Daten
-  preprocessing/  Bereinigung und Aufbereitung
-  events/         Event-Verarbeitung (Pässe, Ballbesitzphasen, ...)
-  features/       Abgeleitete Merkmale (Zonen, Druckhöhe, ...)
-  metrics/        Kennzahlen für Spielaufbau und Druck
-scripts/          Skripte zum Anschauen einzelner Schritte (fragen nach Spiel und Team)
-notebooks/        Explorative Analysen
-dashboard/        Dashboard
-tests/            Automatische Tests (python -m pytest)
-docs/             Dokumentation
+  config.py         Alle Definitionen, Schwellen und Ziele an einer Stelle
+  pipeline.py       Ganze Pipeline für alle Spiele einer Mannschaft
+  ingestion/        Laden der Impect-Daten
+  preprocessing/    Bereinigung und Aufbereitung
+  features/         Merkmale pro Aktion (Zone, Seite, Druck, Passrichtung, Passlänge)
+  events/           Ballbesitze (Start, Ende, erreichte Zonen, Ballverlust)
+  metrics/          Kennzahlen und Aussagen in Worten
+  visualization/    Plotly-Grafiken (Spielfeld, Spielaufbau, Pässe, Diagramme, Farben)
+dashboard/          Streamlit-Dashboard (app.py)
+scripts/            Einzelne Schritte anschauen (fragen nach Spiel und Team)
+tests/              Automatische Tests (python -m pytest)
+docs/               Glossar, Abstimmung mit dem Verein, Bilder
+notebooks/          Explorative Analysen
 ```
+
+Alle Werte, die eine Aussage verändern (Zonen, Druckschwelle, Ziele, Mindestanzahl), stehen in `src/config.py`.
+Nach einer Änderung die Pipeline neu ausführen.

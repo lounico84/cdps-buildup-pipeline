@@ -1,0 +1,87 @@
+# Glossar
+
+Die Begriffe aus dem Dashboard, kurz erklärt. Alle Zahlenwerte stehen in `src/config.py`.
+
+## Zone 1, Zone 2, Zone 3
+
+Das Feld ist der Länge nach in drei gleich lange Teile geteilt (je 35 m), immer aus Sicht des Teams mit Ball:
+
+- **Zone 1**: eigenes Drittel, mit dem eigenen Strafraum
+- **Zone 2**: Mittelfeld
+- **Zone 3**: Angriffsdrittel, mit dem Strafraum des Gegners
+
+Grundlage sind die Spielfeldbereiche von Impect (`OWN_BOX` und `FIRST_THIRD` = Zone 1, `MIDDLE_THIRD` = Zone 2,
+`FINAL_THIRD` und `OPPONENT_BOX` = Zone 3).
+
+**Zone erreicht** heisst: Eine Aktion startet in dieser Zone oder eine erfolgreiche Aktion endet dort.
+
+## Seite (links, Mitte, rechts)
+
+Die Breite des Feldes, immer aus Sicht des Teams mit Ball. **Mitte** ist der Streifen bis 9.15 m neben der
+Mittelachse, das entspricht der Impect-Bahn `CENTER`. Halbraum und Flügel zählen zusammen als **links** bzw. **rechts**.
+
+## Ballbesitz
+
+Eine Folge von Aktionen, in der ein Team ohne Unterbruch den Ball hat. Impect nummeriert die Ballbesitze
+(`sequenceIndex`). Im Dashboard zählen meistens nur die **Ballbesitze ab Zone 1**: Die erste eigene Aktion liegt in Zone 1.
+
+**Start des Ballbesitzes**: Wie der Ballbesitz beginnt, aus der ersten eigenen Aktion:
+Abstoss, Einwurf, Freistoss / Ecke, Nach Ballgewinn (z. B. abgefangener Ball, gewonnener Zweikampf) oder Aus dem Spiel.
+
+**Ballverlust**: Nach dem Ballbesitz hat in derselben Halbzeit der Gegner den Ball, und es gab keinen Abschluss.
+Dazu zählen auch ein Ball ins Aus und ein eigenes Foul.
+
+## Unter Druck
+
+Impect misst für jede Aktion den Druck des Gegners von 0 (kein Druck) bis 100 (keine Ballkontrolle möglich).
+Ab **30** gilt eine eigene Aktion als **unter Druck**.
+
+**Druckhöhe**: Wie weit vom eigenen Tor wir unter Druck kommen, als Median in Metern. Die Hälfte des Drucks kommt
+näher am eigenen Tor. **Hohes Pressing**: Der Gegner setzt uns im Median näher als 52.5 m (Mittellinie) am eigenen
+Tor unter Druck.
+
+## Kontrollierter Aufbau
+
+Ein Ballbesitz ab Zone 1, der eine weitere Zone nicht nur erreicht, sondern dort **kontrolliert**: Nach der Ankunft
+folgen mindestens **2 aufeinanderfolgende angekommene Pässe** ab dieser Zone. Optional kann zusätzlich eine
+Mindestzeit mit Ball verlangt werden (zurzeit keine). Das Gegenteil ist **Raumgewinn ohne Kontrolle**: Der Ball kommt
+nach vorne, aber das Team kann ihn dort nicht halten.
+
+## Offensiv und Transition
+
+Die Spielphase kommt von Impect und gilt für den ganzen Ballbesitz (die häufigste Phase seiner Aktionen):
+
+- **Offensiv** (`IN_POSSESSION`): geordneter eigener Ballbesitz, z. B. Aufbau nach Abstoss
+- **Transition** (`ATTACKING_TRANSITION`): Umschalten direkt nach einem Ballgewinn, der Gegner ist noch nicht geordnet
+
+Daneben gibt es **Zweiter Ball** (`SECOND_BALL`) und **Standard** (`SET_PIECE`).
+
+## Angekommen
+
+Ein Pass ist **angekommen**, wenn Impect ihn als erfolgreich meldet (`SUCCESS`): Ein Mitspieler hat den Ball.
+Umkämpfte Bälle (`NEUTRAL`) zählen nicht als angekommen, auch wenn danach ein Mitspieler den Ball hat.
+Angekommen sagt nichts darüber, wie wertvoll der Pass war.
+
+## Ampel
+
+Vergleicht Pässe mit ähnlichen Pässen: gleiche Zone und gleiche Richtung (vorwärts, seitlich, rückwärts).
+Innerhalb dieser Gruppe wird geschaut, ob Pässe **zur Mitte**, **nach aussen** oder **auf gleicher Breite** öfter
+oder seltener ankommen.
+
+- 🟢 **grün**: kommt klar öfter an als die Gruppe
+- 🔴 **rot**: kommt klar seltener an
+- **gelb**: kein klarer Unterschied
+- **grau**: weniger als 30 Pässe, zu wenig für eine Aussage
+
+„Klar“ heisst: Auch der ungünstigste Wert im Unsicherheitsbereich liegt noch über bzw. unter der Gruppe.
+Es werden bis zu 27 Kombinationen geprüft. Darum kann etwa ein grüner oder roter Befund reiner Zufall sein:
+Befunde im Video prüfen.
+
+## Unsicherheitsbereich
+
+Bei wenigen Pässen schwankt eine Quote stark. Der Unsicherheitsbereich (schwarzer Strich in den Balken) zeigt, wo die
+echte Quote sehr wahrscheinlich liegt (95 %-Intervall nach Wilson). Je mehr Pässe, desto schmaler der Bereich.
+
+## n
+
+Die Anzahl, auf der ein Prozentwert beruht, z. B. `n=703` Ballbesitze. Unter 30 macht das Dashboard keine Aussage.
