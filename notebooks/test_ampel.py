@@ -1,4 +1,4 @@
-"""Testet die Kennzahlen zu Ballbesitz-Definitionen, Ergebnis ab Zone 1 und Passrichtungs-Ampel.
+"""Testet die Kennzahlen zu Ballbesitz-Definitionen, Ergebnis ab Zone 1 und Passrichtungs-Ampel (Raster und Sätze).
 
 Rechnet über alle Spiele in data/raw, an denen das gewählte Team beteiligt ist (für die Ampel braucht es viele Pässe).
 Start aus dem Projektordner: python -m notebooks.test_ampel
@@ -13,7 +13,7 @@ from src.features.passes import add_pass_features
 from src.features.zones import add_zone_features
 from src.ingestion.impect_api import get_local_matches, get_squads, matches_of_squad, read_local_events
 from src.menu import choose
-from src.metrics.passes import mean_direction, pass_light
+from src.metrics.passes import light_sentences, mean_direction, pass_light
 from src.metrics.possession import compare_definitions, zone1_outcomes
 from src.preprocessing.clean import clean_events
 
@@ -47,4 +47,10 @@ print(mean_direction(events, squad).to_string(index=False))
 
 # 4. Ampel: zur Mitte / nach aussen, verglichen mit Pässen aus gleicher Zone in gleicher Richtung
 print("\nAmpel: Erfolg zur Mitte / nach aussen im Vergleich zu Pässen gleicher Zone und Richtung:")
-print(pass_light(events, squad).to_string(index=False))
+light = pass_light(events, squad)
+print(light.to_string(index=False))
+
+# 5. Ampel in Klartext: nur grüne und rote Befunde als Sätze (wie im Dashboard)
+print("\nAmpel in Klartext-Sätzen:")
+for sentence in light_sentences(light).Satz:
+    print("  " + sentence.replace("**", ""))

@@ -69,6 +69,45 @@ def pass_light(events: pd.DataFrame, squad: str, category: str = "passTowardCent
     return pd.DataFrame(rows)
 
 
+# Wörter für die Klartext-Sätze der Ampel
+DIRECTION_WORDS = {"vorwärts": "Vorwärtspässe", "seitlich": "Seitliche Pässe", "rückwärts": "Rückpässe"}
+# Gleiche Wörter nach "bei allen ..." (Dativ)
+DIRECTION_DATIVE = {"vorwärts": "Vorwärtspässen", "seitlich": "seitlichen Pässen", "rückwärts": "Rückpässen"}
+CATEGORY_WORDS = {"zur Mitte": "zur Mitte", "nach aussen": "nach aussen", "gleiche Breite": "auf gleicher Breite"}
+LIGHT_DOTS = {"grün": "🟢", "rot": "🔴"}
+
+
+def light_sentences(light: pd.DataFrame) -> pd.DataFrame:
+    """Nur die klaren Befunde der Ampel (grün und rot) als Sätze, z. B.
+    "🟢 Vorwärtspässe nach aussen in Zone 2 kommen öfter an: 71 % statt 63 % bei allen Vorwärtspässen in Zone 2."
+
+    Erwartet pass_light(). Sortiert nach Zone, dann grün vor rot, dann nach Grösse des Unterschieds.
+    Gelb (kein klarer Unterschied) und grau (zu wenige Pässe) werden nicht als Satz ausgegeben.
+    """
+    # Keine Pässe: leere Tabelle
+    if light.empty:
+        return pd.DataFrame(columns=["Zone", "Ampel", "Satz"])
+
+    # Kurze Spaltennamen, damit sie im Text einfach zu verwenden sind
+    clear = light[light.Ampel.isin(["grün", "rot"])].rename(columns={"Erfolg (%)": "erfolg", "Vergleich (%)": "vergleich"})
+    clear["Unterschied"] = (clear.erfolg - clear.vergleich).abs()
+    clear = clear.sort_values(["Zone", "Ampel", "Unterschied"], ascending=[True, True, False])
+
+    rows = []
+    for item in clear.itertuples():
+        passes = DIRECTION_WORDS[item.Richtung]
+        more = "öfter" if item.Ampel == "grün" else "seltener"
+        rows.append({
+            "Zone": item.Zone,
+            "Ampel": item.Ampel,
+            "Satz": f"{LIGHT_DOTS[item.Ampel]} **{passes} {CATEGORY_WORDS[item.Kategorie]} in Zone {item.Zone}** "
+                    # Geschütztes Leerzeichen vor %, damit "92 %" nicht auf zwei Zeilen umbricht
+                    f"kommen {more} an: {item.erfolg:.0f}\u00a0% statt {item.vergleich:.0f}\u00a0% bei allen {DIRECTION_DATIVE[item.Richtung]} "
+                    f"in Zone {item.Zone} ({item.Pässe} Pässe).",
+        })
+    return pd.DataFrame(rows, columns=["Zone", "Ampel", "Satz"])
+
+
 def mean_direction(events: pd.DataFrame, squad: str) -> pd.DataFrame:
     """Durchschnittliche Passrichtung pro Zone (Vektormittel der Winkel) und wie stark die Pässe streuen.
 

@@ -19,7 +19,7 @@ from src.features.passes import OUTCOMES
 from src.metrics.buildup import PHASE_LABELS
 from src.metrics.passes import (
     LENGTH_BINS, LENGTH_LABELS, MIN_PASSES, PRESSURE_BINS, PRESSURE_LABELS,
-    add_receiver_next_pass, angle_rose, mean_direction, pass_light, success_by,
+    add_receiver_next_pass, angle_rose, light_sentences, mean_direction, pass_light, success_by,
 )
 from src.metrics.possession import compare_definitions, zone1_outcomes
 from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
@@ -198,13 +198,37 @@ with passes_tab:
 # ---------- Ampel ----------
 with light_tab:
     st.markdown(
-        "**Welche Pässe kommen besser an?** Verglichen wird nur mit Pässen aus derselben Zone in dieselbe Richtung. "
-        "Grün/Rot: Die Erfolgsquote ist signifikant besser/schlechter (95 %-Konfidenzintervall). "
-        f"Grau: weniger als {MIN_PASSES} Pässe. Erfolg heisst nur, dass der Pass ankommt, nicht, wie wertvoll er ist."
+        "**Welche Pässe kommen öfter oder seltener an als üblich?** Jeder Pass wird nur mit Pässen aus derselben "
+        "Zone in dieselbe Richtung verglichen, ein Vorwärtspass also nur mit anderen Vorwärtspässen. "
+        "Hier stehen nur die klaren Unterschiede (statistisch gesichert). "
+        "Ankommen heisst nur, dass der Mitspieler den Ball hat, nicht, wie wertvoll der Pass war."
     )
     if match_id is not None:
-        st.info("In einem einzelnen Spiel sind es meist zu wenige Pässe pro Feld. Für die Ampel besser 'Alle Spiele' wählen.")
-    st.plotly_chart(plot_pass_light(pass_light(events, squad), squad), width="stretch", theme=None)
+        st.info("In einem einzelnen Spiel sind es meist zu wenige Pässe. Für die Ampel besser 'Alle Spiele' wählen.")
+
+    # Klartext: pro Zone die grünen und roten Befunde als Sätze
+    light = pass_light(events, squad)
+    sentences = light_sentences(light)
+    for zone in [1, 2, 3]:
+        st.markdown(f"##### Zone {zone}")
+        found = sentences[sentences.Zone == zone]
+        if found.empty:
+            st.markdown("Kein klarer Unterschied.")
+        for sentence in found.Satz:
+            st.markdown(sentence)
+
+    # Was nicht als Satz erscheint: kein klarer Unterschied oder zu wenige Pässe
+    if not light.empty:
+        unclear, too_few = int((light.Ampel == "gelb").sum()), int((light.Ampel == "grau").sum())
+        st.caption(f"Nicht aufgeführt: {unclear} Kombinationen ohne klaren Unterschied, "
+                   f"{too_few} mit weniger als {MIN_PASSES} Pässen (zu wenig für eine Aussage).")
+
+    # Alle Kombinationen als Raster, für alle, die es genauer wissen wollen
+    with st.expander("Alle Kombinationen als Raster"):
+        st.caption("▲ grün = kommt öfter an, ▼ rot = kommt seltener an (95 %-Konfidenzintervall), "
+                   f"● gelb = kein klarer Unterschied, ○ grau = weniger als {MIN_PASSES} Pässe.")
+        if not light.empty:
+            st.plotly_chart(plot_pass_light(light, squad), width="stretch", theme=None)
 
     # Durchschnittliche Passrichtung pro Zone
     st.subheader("Durchschnittliche Passrichtung")
