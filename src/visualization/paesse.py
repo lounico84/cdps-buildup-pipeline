@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from src.helpers import minute
+from src.helpers import direction_text, minute, percent_text
 from src.visualization.spielfeld import X_EDGES, Y_EDGES, Y_NAMES, add_teams, pitch_figure, zone_of
 from src.visualization.style import (
     FLOW_BLUES, FLOW_STEPS, FONT, INK, LIGHT_COLORS, LIGHT_SYMBOLS, OUTCOME_STYLE, SURFACE, title_layout,
@@ -56,11 +56,11 @@ def plot_pass_arrows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner",
         ))
 
     # Titel mit Anteil angekommen, Legende unter dem Feld
-    arrived = passes.passSuccess.astype(float).mean() if len(passes) else 0
+    arrived = percent_text(passes.passSuccess.astype(float).mean() if len(passes) else float("nan"))
     add_teams(fig, squad, opponent)
     fig.update_layout(
         title=title_layout("Wohin spielen wir die Pässe?",
-                           f"{squad} | {len(passes)} Pässe | {arrived:.0%} beim Mitspieler angekommen | Spielrichtung →<br>"
+                           f"{squad} | {len(passes)} Pässe | {arrived} beim Mitspieler angekommen | Spielrichtung →<br>"
                            "Durchgezogen = angekommen | gepunktet = nicht angekommen | Legende anklicken zum Ein-/Ausblenden"),
         legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center"),
     )
@@ -82,7 +82,7 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
         radians = np.deg2rad(part.passAngle)
         sin, cos = np.sin(radians).mean(), np.cos(radians).mean()
         cells.append(dict(x=(X_EDGES[col] + X_EDGES[col + 1]) / 2, y=(Y_EDGES[row] + Y_EDGES[row + 1]) / 2,
-                          n=len(part), angle=np.arctan2(sin, cos), concentration=np.hypot(sin, cos),
+                          n=len(part), angle=np.arctan2(sin, cos),
                           success=part.passSuccess.astype(float).mean(), zone=zone_of(X_EDGES[col] + 1), side=Y_NAMES[row]))
     cells = pd.DataFrame(cells)
     if cells.empty:
@@ -99,8 +99,8 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
                            arrowcolor=color)
 
     # Unsichtbare Punkte in der Feldmitte für den Tooltip, Farbskala als Legende
-    hover = [f"Zone {c.zone} | {c.side}<br>{c.n} Pässe | {c.success:.0%} angekommen<br>"
-             f"mittlere Richtung {np.rad2deg(c.angle) % 360:.0f} Grad | Konzentration {c.concentration:.2f}"
+    hover = [f"Zone {c.zone} | {c.side}<br>{c.n} Pässe | {percent_text(c.success)} angekommen<br>"
+             f"meist {direction_text(np.rad2deg(c.angle))}"
              for c in cells.itertuples()]
     fig.add_trace(go.Scatter(x=cells.x, y=cells.y, mode="markers", text=hover, hovertemplate="%{text}<extra></extra>",
                              marker=dict(size=40, color=cells.n, colorscale=FLOW_BLUES, opacity=0, showscale=True,

@@ -115,6 +115,16 @@ FOLLOW_UP_EVENTS = ["OUT", "OFFSIDE"]
 # Mindestanzahl Pässe oder Ballbesitze für eine Aussage (darunter: grau bzw. "zu wenige Daten")
 MIN_PASSES = 30
 
+# Für einen Vergleich zwischen Gruppen von Spielen (z. B. hoch pressende Gegner): mindestens so viele Spiele pro Gruppe
+MIN_MATCHES = 2
+
+
+# ---------- Gegnerdruck (VORSCHLAG) ----------
+
+# Ein Gegner presst hoch, wenn er uns im Median näher als so viele Meter am eigenen Tor unter Druck setzt
+# (52.5 m = Mittellinie: der Gegner presst vor allem in unserer Hälfte)
+HIGH_PRESS_METRES = 52.5
+
 
 # ---------- Ballbesitz-Definition (VORSCHLAG) ----------
 

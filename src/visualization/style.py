@@ -16,6 +16,12 @@ GRID = "#e6e5e0"
 BLUE = "#2a78d6"
 GREY = "#d6d4cd"
 
+# Dunkles Blau für die zweite Linie (Zone 3) neben BLUE (Zone 2)
+DARK_BLUE = "#0d366b"
+
+# Gegner immer in einem dunkleren Grau (gut sichtbar neben unserem Blau)
+OPPONENT = "#9a9891"
+
 # Schrift: Systemschrift
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
@@ -32,6 +38,9 @@ FLOW_BLUES = [[0, FLOW_STEPS[0]], [0.5, FLOW_STEPS[1]], [1, FLOW_STEPS[3]]]
 # Blau: je mehr Pässe ankommen, desto dunkler (Richtungsrose)
 SUCCESS_BLUES = [[0, "#dbe9fb"], [0.5, "#5598e7"], [1, "#0d366b"]]
 
+# Orange: je häufiger wir dort unter Druck kommen, desto dunkler (Heatmap Gegnerdruck)
+ORANGES = [[0, SURFACE], [0.25, "#fde0c5"], [0.5, "#f8a35c"], [0.75, "#dd6a1f"], [1, "#8a3a05"]]
+
 
 # ---------- Bedeutungsfarben ----------
 
@@ -44,6 +53,13 @@ OUTCOME_STYLE = {
     "ins Aus / Abseits": dict(color=MUTED, dash="dot", symbol="square-open"),
     "geblockt / umkämpft": dict(color="#6250d6", dash="dot", symbol="triangle-up"),
     "unklar": dict(color=PITCH_LINES, dash="dot", symbol="circle-open"),
+}
+
+# Resultat eines Spiels: Farbe und Zeichen (nicht nur die Farbe)
+RESULT_STYLE = {
+    "Sieg": dict(color="#0ca30c", symbol="triangle-up"),
+    "Unentschieden": dict(color=MUTED, symbol="circle"),
+    "Niederlage": dict(color="#d03b3b", symbol="triangle-down"),
 }
 
 # Ampel mit Zeichen, damit die Bedeutung nicht nur an der Farbe hängt.
