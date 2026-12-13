@@ -17,6 +17,7 @@ from src.config import DATA_PROCESSED, POSSESSION_MIN_PASSES, POSSESSION_MIN_SEC
 from src.events.possession import add_control, control_stats
 from src.features.passes import OUTCOMES
 from src.metrics.buildup import PHASE_LABELS
+from src.metrics.insights import light_insights, overview_insights, pass_insights, possession_insights
 from src.metrics.passes import (
     LENGTH_BINS, LENGTH_LABELS, MIN_PASSES, PRESSURE_BINS, PRESSURE_LABELS,
     add_receiver_next_pass, angle_rose, light_sentences, mean_direction, pass_light, success_by,
@@ -54,6 +55,18 @@ def stats_for(folder_name: str, match_id: int | None) -> pd.DataFrame:
     if match_id is not None:
         events = events[events.matchId == match_id]
     return control_stats(events)
+
+
+def show_insights(goals: list[str], facts: list[str]) -> None:
+    """Kasten mit Zielen (Vorschlag) und automatischen Aussagen aus den Daten."""
+    with st.container(border=True):
+        st.markdown("**🎯 Ziel** (Vorschlag, mit dem FC St. Gallen abzustimmen)")
+        for line in goals:
+            st.markdown(line)
+        if facts:
+            st.markdown("**Was die Daten sagen**")
+            for line in facts:
+                st.markdown(f"- {line}")
 
 
 # Mannschaften = Ordner in data/processed, für die die Pipeline gelaufen ist
@@ -94,6 +107,9 @@ with overview:
     col1.metric("Ballbesitze ab Zone 1", len(zone1))
     col2.metric("Zone 2 erreicht", f"{zone1.reachedZone2.mean():.0%}")
     col3.metric("Zone 3 erreicht", f"{zone1.reachedZone3.mean():.0%}")
+
+    # Ziele und Aussagen: Wie weit kommen wir? Offensiv gegenüber Transition? Welche Seite?
+    show_insights(*overview_insights(sequences, squad))
 
     # Grüne Heatmap mit Regler für Deckkraft und Art der Aktionen
     left, right = st.columns(2)
@@ -136,6 +152,9 @@ with possession:
     col3.metric("Zone 3 erreicht", f"{own_zone1.reachedZone3.mean():.0%}")
     col4.metric("Zone 3 kontrolliert", f"{own_zone1.zone3Controlled.mean():.0%}")
 
+    # Ziel und Aussage mit der gewählten Definition
+    show_insights(*possession_insights(controlled, squad))
+
     # Ergebnis ab Zone 1 nach erstem Versuch: bleibt / Raumgewinn ohne Kontrolle / kontrolliert
     st.subheader("Ergebnis ab Zone 1 nach erstem Versuch nach vorne")
     st.dataframe(zone1_outcomes(controlled, squad), hide_index=True, width="stretch")
@@ -146,6 +165,10 @@ with possession:
 
 # ---------- Pässe ----------
 with passes_tab:
+    # Ziele und Aussagen über alle Pässe (unabhängig von den Filtern darunter)
+    show_insights(*pass_insights(own_passes(events, squad)))
+    st.caption("Ziel und Aussagen gelten für alle Pässe, die Filter darunter ändern nur die Grafiken.")
+
     # Filter in einer Reihe: Zone, Phase, Ausgang, Richtung
     col1, col2, col3, col4 = st.columns(4)
     zones = col1.multiselect("Startzone", [1, 2, 3], default=[1, 2, 3], format_func=lambda z: f"Zone {z}")
@@ -206,8 +229,11 @@ with light_tab:
     if match_id is not None:
         st.info("In einem einzelnen Spiel sind es meist zu wenige Pässe. Für die Ampel besser 'Alle Spiele' wählen.")
 
-    # Klartext: pro Zone die grünen und roten Befunde als Sätze
+    # Ziel und Aussage: Wie viele Pässe gehen in rote bzw. grüne Kombinationen?
     light = pass_light(events, squad)
+    show_insights(*light_insights(light))
+
+    # Klartext: pro Zone die grünen und roten Befunde als Sätze
     sentences = light_sentences(light)
     for zone in [1, 2, 3]:
         st.markdown(f"##### Zone {zone}")
