@@ -5,19 +5,16 @@ Start aus dem Projektordner: python -m scripts.paesse_anschauen
 
 import pandas as pd
 
-from src.features.actions import add_action_features
-from src.features.passes import add_pass_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
-from src.preprocessing.clean import clean_events
+from src.preprocessing.prepare import prepare_events
 
 pd.set_option("display.width", 200)
 pd.set_option("display.max_columns", 20)
 
 # Spiel aus data/raw wählen (kein Login nötig)
 match_id = choose_local_match()
-events = add_pass_features(add_action_features(add_zone_features(clean_events(read_local_events(match_id)))))
+events = prepare_events(read_local_events(match_id))
 
 # Team wählen, nur seine Pässe mit Ball
 squads = sorted(events.squadName.dropna().unique())

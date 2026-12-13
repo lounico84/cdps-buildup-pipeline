@@ -8,22 +8,17 @@ import webbrowser
 
 from src.config import DATA_PROCESSED
 from src.events.sequences import build_sequences
-from src.features.actions import add_action_features
-from src.features.passes import add_pass_features
-from src.features.zones import add_zone_features
+from src.helpers import opponent_name
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
 from src.metrics.passes import pass_light
-from src.preprocessing.clean import clean_events
-from src.visualization.pitch import opponent_name
-from src.visualization.interactive import (
-    own_passes, plot_activity_heatmap, plot_buildup_phase, plot_pass_arrows, plot_pass_flows, plot_pass_light,
-    plot_side_panel,
-)
+from src.preprocessing.prepare import prepare_events
+from src.visualization.aufbau import plot_activity_heatmap, plot_buildup_phase, plot_side_panel
+from src.visualization.paesse import own_passes, plot_pass_arrows, plot_pass_flows, plot_pass_light
 
 # Spiel aus data/raw wählen (kein Login nötig)
 match_id = choose_local_match()
-events = add_pass_features(add_action_features(add_zone_features(clean_events(read_local_events(match_id)))))
+events = prepare_events(read_local_events(match_id))
 
 # Team wählen
 squads = sorted(events.squadName.dropna().unique())

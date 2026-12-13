@@ -1,14 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.config import PRESSURE_THRESHOLD
-
-# Passwinkel von Impect: 0 Grad = nach vorne, 90 = nach links, 180 = zurück, 270 = nach rechts.
-# Ein Pass gilt als vorwärts bzw. rückwärts, wenn er höchstens so viele Grad von der Richtung abweicht
-FORWARD_MAX_DEG = 45
-
-# Ein Pass geht zur Mitte bzw. nach aussen, wenn sich der Abstand zur Mittelachse um mindestens so viele Meter ändert
-CENTER_TOLERANCE_M = 2
+from src.config import CENTER_TOLERANCE_M, FORWARD_MAX_DEG, PRESSURE_THRESHOLD
 
 
 def add_pass_features(events: pd.DataFrame) -> pd.DataFrame:

@@ -4,17 +4,15 @@ Start aus dem Projektordner: python -m scripts.sequenzen_anschauen
 """
 
 from src.events.sequences import build_sequences
-from src.features.actions import add_action_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose_local_match
-from src.preprocessing.clean import clean_events
+from src.preprocessing.prepare import prepare_events
 
 # Spiel aus data/raw wählen (kein Login nötig)
 match_id = choose_local_match()
 
 # Bereinigen, Zonen und Aktionstyp ergänzen, Sequenzen bilden
-events = add_action_features(add_zone_features(clean_events(read_local_events(match_id))))
+events = prepare_events(read_local_events(match_id))
 sequences = build_sequences(events)
 
 # Beispiel-Sequenzen (nur die wichtigsten Spalten, sonst wird es zu breit)

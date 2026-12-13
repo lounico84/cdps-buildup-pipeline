@@ -6,12 +6,10 @@ Start aus dem Projektordner: python -m scripts.routen_anschauen
 import pandas as pd
 
 from src.events.sequences import build_sequences
-from src.features.actions import add_action_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose_local_match
 from src.metrics.routes import exit_by_action, exit_by_patience, exit_by_side, zone3_by_action, zone3_by_side
-from src.preprocessing.clean import clean_events
+from src.preprocessing.prepare import prepare_events
 
 pd.set_option("display.width", 200)
 
@@ -19,7 +17,7 @@ pd.set_option("display.width", 200)
 match_id = choose_local_match()
 
 # Ganze Pipeline bis zu den Sequenzen
-events = add_action_features(add_zone_features(clean_events(read_local_events(match_id))))
+events = prepare_events(read_local_events(match_id))
 sequences = build_sequences(events)
 
 # Raus aus Zone 1

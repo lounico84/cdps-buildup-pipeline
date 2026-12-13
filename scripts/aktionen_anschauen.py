@@ -5,11 +5,9 @@ Start aus dem Projektordner: python -m scripts.aktionen_anschauen
 
 import pandas as pd
 
-from src.features.actions import add_action_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose_local_match
-from src.preprocessing.clean import clean_events
+from src.preprocessing.prepare import prepare_events
 
 pd.set_option("display.width", 200)
 
@@ -17,7 +15,7 @@ pd.set_option("display.width", 200)
 match_id = choose_local_match()
 
 # Bereinigen, Zonen und Aktionstyp ergänzen
-events = add_action_features(add_zone_features(clean_events(read_local_events(match_id))))
+events = prepare_events(read_local_events(match_id))
 
 # Nur Pässe und Dribblings des Teams mit Ball
 own = events[events.inPossession & events.actionCategory.notna()]

@@ -1,21 +1,7 @@
 import numpy as np
 import pandas as pd
 
-# Passlängen in Metern
-SHORT_PASS_MAX = 15
-LONG_PASS_MIN = 30
-
-# Pässe, die immer als langer/hoher Ball zählen
-LONG_PASS_ACTIONS = ["CHIPPED_PASS", "DIAGONAL_PASS", "SHORT_AERIAL_PASS", "HIGH_CROSS"]
-
-# Impect-Bahnen zusammengefasst zu links / Mitte / rechts (aus Sicht des Teams mit Ball)
-SIDES = {
-    "LEFT_WING": "links",
-    "LEFT_HALF_SPACE": "links",
-    "CENTER": "Mitte",
-    "RIGHT_HALF_SPACE": "rechts",
-    "RIGHT_WING": "rechts",
-}
+from src.config import LONG_PASS_ACTIONS, LONG_PASS_MIN, SHORT_PASS_MAX, SIDES
 
 
 def add_action_features(events: pd.DataFrame) -> pd.DataFrame:

@@ -9,23 +9,18 @@ import webbrowser
 import pandas as pd
 
 from src.config import DATA_PROCESSED
-from src.features.actions import add_action_features
-from src.features.passes import add_pass_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
-from src.metrics.passes import (
-    LENGTH_BINS, LENGTH_LABELS, PRESSURE_BINS, PRESSURE_LABELS, add_receiver_next_pass, angle_rose, success_by,
-)
-from src.preprocessing.clean import clean_events
+from src.metrics.passes import add_receiver_next_pass, angle_rose, success_by
+from src.preprocessing.prepare import prepare_events
 from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
-from src.visualization.interactive import own_passes
+from src.visualization.paesse import own_passes
 
 pd.set_option("display.width", 200)
 
 # Spiel aus data/raw wählen (kein Login nötig)
 match_id = choose_local_match()
-events = add_pass_features(add_action_features(add_zone_features(clean_events(read_local_events(match_id)))))
+events = prepare_events(read_local_events(match_id))
 events = add_receiver_next_pass(events)
 
 # Team wählen, alle Pässe mit Ball (ohne Filter)

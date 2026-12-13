@@ -1,26 +1,12 @@
-"""Diagramme ohne Spielfeld mit Plotly: Erfolg nach Druck und Passlänge, Rosendiagramm der Passrichtungen.
-
-Gleiche Farben und Schrift wie die Spielfeld-Grafiken (interactive.py).
-"""
+"""Diagramme ohne Spielfeld mit Plotly: Erfolg nach Druck und Passlänge, Rosendiagramm der Passrichtungen."""
 
 import pandas as pd
 import plotly.graph_objects as go
 
-from src.metrics.passes import MIN_PASSES
-from src.visualization.interactive import FONT, INK, INK_SECONDARY, SURFACE
-
-# Eine Farbe für die Balken, grau für Stufen mit zu wenigen Pässen
-BLUE = "#2a78d6"
-GREY = "#d6d4cd"
-GRID = "#e6e5e0"
-
-# Blau von hell nach dunkel: je mehr Pässe ankommen, desto dunkler
-SUCCESS_BLUES = [[0, "#dbe9fb"], [0.5, "#5598e7"], [1, "#0d366b"]]
-
-
-def subtitle(text: str) -> str:
-    """Grauer Untertitel unter dem fetten Titel."""
-    return f"<span style='font-size:13px;color:{INK_SECONDARY}'>{text}</span>"
+from src.config import MIN_PASSES
+from src.visualization.style import (
+    BLUE, FONT, GREY, GRID, INK, INK_SECONDARY, SUCCESS_BLUES, SURFACE, subtitle, title_layout,
+)
 
 
 def plot_success_bars(table: pd.DataFrame, title: str, info: str, xlabel: str, reference: float | None = None) -> go.Figure:
@@ -55,7 +41,7 @@ def plot_success_bars(table: pd.DataFrame, title: str, info: str, xlabel: str, r
         height=500, plot_bgcolor=SURFACE, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK),
         # Links genug Platz für Achsentitel und Prozentwerte
         margin=dict(l=70, r=10, t=100, b=40), bargap=0.25, showlegend=False,
-        title=dict(text=f"<b>{title}</b><br>{subtitle(info)}", x=0.01, xanchor="left", font=dict(size=18)),
+        title=title_layout(title, info),
         xaxis=dict(title=dict(text=xlabel, standoff=12), showgrid=False, automargin=True),
         yaxis=dict(title=dict(text="angekommen", standoff=8), range=[0, 100], gridcolor=GRID, zeroline=False,
                    ticksuffix=" %", automargin=True),

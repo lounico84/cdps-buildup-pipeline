@@ -3,16 +3,15 @@
 Start aus dem Projektordner: python -m scripts.zonen_anschauen
 """
 
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose_local_match
-from src.preprocessing.clean import clean_events
+from src.preprocessing.prepare import prepare_events
 
 # Spiel aus data/raw wählen (kein Login nötig)
 match_id = choose_local_match()
 
 # Bereinigen und Zonen ergänzen
-events = add_zone_features(clean_events(read_local_events(match_id)))
+events = prepare_events(read_local_events(match_id))
 
 # Beispiel-Events mit den neuen Spalten
 columns = ["squadName", "actionType", "startPitchPosition", "startZone", "metresFromOwnGoal", "pressure", "inPossession", "underPressure"]

@@ -7,9 +7,9 @@ Jede Funktion gibt zwei Listen mit Sätzen zurück:
 
 import pandas as pd
 
-from src.config import GOALS, PRESSURE_THRESHOLD
+from src.config import GOALS, LENGTH_BINS, LENGTH_LABELS, LONG_PASS_MIN, MIN_PASSES, PRESSURE_THRESHOLD
 from src.metrics.buildup import PHASE_LABELS
-from src.metrics.passes import LENGTH_BINS, LENGTH_LABELS, MIN_PASSES, success_by
+from src.metrics.passes import success_by
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
@@ -120,17 +120,17 @@ def pass_insights(passes: pd.DataFrame) -> tuple[list[str], list[str]]:
             f"ganz ohne Druck **{percent(free.passSuccess):.0f}\u00a0%**."
         )
 
-    # Passlänge: sicherste Stufe und lange Bälle ab 30 m
+    # Passlänge: sicherste Stufe und lange Bälle (ab LONG_PASS_MIN)
     length = success_by(passes, "passDistance", LENGTH_BINS, LENGTH_LABELS)
     length = length[length["Pässe"] >= MIN_COUNT]
-    long = passes[passes.passDistance >= 30]
+    long = passes[passes.passDistance >= LONG_PASS_MIN]
     if not length.empty and len(long) >= MIN_COUNT:
         best = length.loc[length["Erfolg (%)"].idxmax()]
         # "nur", wenn lange Bälle seltener ankommen als der Durchschnitt
         only = "nur " if percent(long.passSuccess) < percent(passes.passSuccess) else ""
         facts.append(
             f"Am sichersten sind Pässe von **{best.Stufe}** ({best['Erfolg (%)']:.0f}\u00a0% kommen an). "
-            f"Von den Pässen ab 30 m kommen {only}**{percent(long.passSuccess):.0f}\u00a0%** an "
+            f"Von den Pässen ab {LONG_PASS_MIN} m kommen {only}**{percent(long.passSuccess):.0f}\u00a0%** an "
             f"({len(long)} Pässe, {share(len(long) / len(passes))} aller Pässe)."
         )
     return goals, facts

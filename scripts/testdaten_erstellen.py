@@ -7,7 +7,7 @@ Start aus dem Projektordner: python -m scripts.testdaten_erstellen
 import numpy as np
 import pandas as pd
 
-from src.config import DATA_RAW
+from src.config import DATA_RAW, SIDE_EDGE, ZONE_EDGES
 
 MATCH_ID = 999999
 TEAMS = {1: "Team Blau", 2: "Team Rot"}
@@ -18,9 +18,9 @@ def pitch_position(x: float) -> str:
     """Impect-pitchPosition aus der x-Koordinate (-52.5 bis 52.5)."""
     if x < -36:
         return "OWN_BOX"
-    if x < -17.5:
+    if x < ZONE_EDGES[1]:
         return "FIRST_THIRD"
-    if x < 17.5:
+    if x < ZONE_EDGES[2]:
         return "MIDDLE_THIRD"
     if x < 36:
         return "FINAL_THIRD"
@@ -31,9 +31,9 @@ def lane(y: float) -> str:
     """Impect-Bahn aus der y-Koordinate (positiv = links aus Sicht des Angreifers)."""
     if y > 20.2:
         return "LEFT_WING"
-    if y > 9.15:
+    if y > SIDE_EDGE:
         return "LEFT_HALF_SPACE"
-    if y >= -9.15:
+    if y >= -SIDE_EDGE:
         return "CENTER"
     if y >= -20.2:
         return "RIGHT_HALF_SPACE"

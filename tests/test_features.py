@@ -2,9 +2,9 @@
 
 import pytest
 
-from conftest import make_events, prepare
-from src.config import PRESSURE_THRESHOLD
-from src.features.actions import LONG_PASS_MIN, SHORT_PASS_MAX
+from conftest import make_events
+from src.config import LONG_PASS_MIN, PRESSURE_THRESHOLD, SHORT_PASS_MAX
+from src.preprocessing.prepare import prepare_events
 
 
 @pytest.mark.parametrize("position, zone", [
@@ -12,7 +12,7 @@ from src.features.actions import LONG_PASS_MIN, SHORT_PASS_MAX
 ])
 def test_zone_from_start_pitch_position(position, zone):
     """Impect-Spielfeldbereiche werden den Zonen 1, 2 und 3 zugeordnet."""
-    events = prepare(make_events({"startPitchPosition": position}))
+    events = prepare_events(make_events({"startPitchPosition": position}))
     assert events.startZone.iloc[0] == zone
 
 
@@ -21,7 +21,7 @@ def test_zone_from_start_pitch_position(position, zone):
 ])
 def test_pass_direction_from_angle(angle, direction):
     """0 und 350 Grad sind vorwärts, 180 rückwärts, 90 (links) und 270 (rechts) seitlich."""
-    events = prepare(make_events({"passAngle": angle}))
+    events = prepare_events(make_events({"passAngle": angle}))
     assert events.passDirection.iloc[0] == direction
 
 
@@ -31,14 +31,14 @@ def test_pass_direction_from_angle(angle, direction):
     (LONG_PASS_MIN + 5, "Langer Ball"),
 ])
 def test_pass_length_category(distance, category):
-    """Passlänge ergibt kurzen Pass, mittleren Pass oder langen Ball (Grenzen aus actions.py)."""
-    events = prepare(make_events({"passDistance": distance}))
+    """Passlänge ergibt kurzen Pass, mittleren Pass oder langen Ball (Grenzen aus config.py)."""
+    events = prepare_events(make_events({"passDistance": distance}))
     assert events.actionCategory.iloc[0] == category
 
 
 def test_pass_outcome():
     """Ausgang aus Ergebnis, Empfänger und nächstem Event: Annahme mit und ohne Druck, Gegner, Aus, Block."""
-    events = prepare(make_events(
+    events = prepare_events(make_events(
         # 1. Pass kommt an, Annahme ohne Druck
         {"result": "SUCCESS"},
         {"actionType": "RECEPTION", "result": None, "pressure": PRESSURE_THRESHOLD - 10},

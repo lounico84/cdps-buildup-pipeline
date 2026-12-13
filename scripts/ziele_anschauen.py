@@ -7,19 +7,16 @@ In einem einzelnen Spiel fehlen manche Aussagen, weil es zu wenige Ballbesitze o
 from src.config import GOALS
 from src.events.possession import add_control
 from src.events.sequences import build_sequences
-from src.features.actions import add_action_features
-from src.features.passes import add_pass_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
 from src.metrics.insights import light_insights, overview_insights, pass_insights, possession_insights
 from src.metrics.passes import pass_light
-from src.preprocessing.clean import clean_events
-from src.visualization.interactive import own_passes
+from src.preprocessing.prepare import prepare_events
+from src.visualization.paesse import own_passes
 
 # Spiel aus data/raw wählen (kein Login nötig), Pipeline bis zu den Ballbesitzen
 match_id = choose_local_match()
-events = add_pass_features(add_action_features(add_zone_features(clean_events(read_local_events(match_id)))))
+events = prepare_events(read_local_events(match_id))
 sequences = build_sequences(events)
 
 # Team wählen

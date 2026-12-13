@@ -12,8 +12,7 @@ Ampel-Regel (statistisch, nachvollziehbar):
 import numpy as np
 import pandas as pd
 
-# Mindestanzahl Pässe für eine Ampelfarbe
-MIN_PASSES = 30
+from src.config import MIN_PASSES
 
 # z-Wert für ein 95 %-Konfidenzintervall
 Z = 1.96
@@ -132,14 +131,7 @@ def mean_direction(events: pd.DataFrame, squad: str) -> pd.DataFrame:
 
 # ---------- Erfolg nach Druck, Länge und Winkel ----------
 
-# Druck-Stufen (Impect-Druck 0-100 in 10er-Schritten). Die Grenze 30 ist config.PRESSURE_THRESHOLD ("unter Druck").
-# Untere Grenze gehört zur Stufe, obere nicht: [0, 10) = 0, [10, 30) = 10-20, [30, 60) = 30-50, [60, 101) = 60-90
-PRESSURE_BINS = [0, 10, 30, 60, 101]
-PRESSURE_LABELS = ["kein (0)", "wenig (10-20)", "mittel (30-50)", "hoch (60+)"]
-
-# Passlängen in Metern
-LENGTH_BINS = [0, 10, 20, 30, 40, np.inf]
-LENGTH_LABELS = ["unter 10 m", "10-20 m", "20-30 m", "30-40 m", "40 m und mehr"]
+# Stufen für Druck und Passlänge (PRESSURE_BINS, LENGTH_BINS) stehen in config.py
 
 
 def success_by(passes: pd.DataFrame, column: str, bins: list[float], labels: list[str],

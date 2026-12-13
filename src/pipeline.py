@@ -1,28 +1,22 @@
 """Ganze Pipeline für alle Spiele einer Mannschaft.
 
 Start aus dem Projektordner: python -m src.pipeline
-Ergebnisse landen in data/processed/<Mannschaft>/
+Ergebnisse landen in data/processed/<Mannschaft>/: genau die Dateien, die das Dashboard liest
+(events.parquet, sequences.parquet, spiele.csv, team.json).
 """
 
-import matplotlib
-
-# Grafiken nur speichern, kein Fenster öffnen
-matplotlib.use("Agg")
+import json
 
 import pandas as pd
 
 from src.config import DATA_PROCESSED
 from src.events.sequences import build_sequences
-from src.features.actions import add_action_features
-from src.features.passes import add_pass_features
-from src.features.zones import add_zone_features
 from src.ingestion.impect_api import (
     connect, get_iterations, get_local_matches, get_matches, get_squads, load_events, matches_of_squad, read_local_events,
 )
 from src.menu import choose
-from src.metrics.buildup import buildup_from_zone1, pressing_height
-from src.preprocessing.clean import clean_events
-from src.visualization.pitch import plot_buildup, plot_pressure_map
+from src.metrics.buildup import buildup_from_zone1
+from src.preprocessing.prepare import prepare_events
 
 
 def choose_local() -> tuple[str, list[int]]:
@@ -93,7 +87,7 @@ def main() -> None:
             failed.append(match_id)
             continue
 
-        events = add_pass_features(add_action_features(add_zone_features(clean_events(raw))))
+        events = prepare_events(raw)
         all_events.append(events)
         all_sequences.append(build_sequences(events))
         infos.append(match_info(raw, squad))
@@ -107,33 +101,20 @@ def main() -> None:
     events = pd.concat(all_events, ignore_index=True)
     sequences = pd.concat(all_sequences, ignore_index=True)
 
-    # Kennzahlen pro Spiel und über alle Spiele ("Saison")
-    tables = {
-        "spiele": pd.DataFrame(infos),
-        "aufbau_pro_spiel": buildup_from_zone1(sequences),
-        "aufbau_saison": buildup_from_zone1(sequences.assign(matchId="Saison")),
-        "druck_pro_spiel": pressing_height(events),
-        "druck_saison": pressing_height(events.assign(matchId="Saison")),
-    }
-
-    # Ordner pro Mannschaft
+    # Ordner pro Mannschaft (Leerzeichen im Ordnernamen vermeiden)
     folder = DATA_PROCESSED / squad.replace(" ", "_")
     folder.mkdir(parents=True, exist_ok=True)
 
-    # Tabellen als CSV (fürs Dashboard), Events und Sequenzen als Parquet
-    for name, table in tables.items():
-        table.to_csv(folder / f"{name}.csv", index=False, encoding="utf-8-sig")
+    # Nur speichern, was das Dashboard liest: Events, Ballbesitze, Spielliste und der echte Teamname
     events.to_parquet(folder / "events.parquet", index=False)
     sequences.to_parquet(folder / "sequences.parquet", index=False)
+    pd.DataFrame(infos).to_csv(folder / "spiele.csv", index=False, encoding="utf-8-sig")
+    (folder / "team.json").write_text(json.dumps({"name": squad}, ensure_ascii=False), encoding="utf-8")
 
-    # Grafiken über alle Spiele
-    plot_buildup(sequences, squad).savefig(folder / "spielaufbau.png", dpi=120, bbox_inches="tight")
-    plot_pressure_map(events, squad).savefig(folder / "druck.png", dpi=120, bbox_inches="tight")
-
-    # Kurze Zusammenfassung für die eigene Mannschaft
-    own = tables["aufbau_saison"]
+    # Kurze Zusammenfassung für die eigene Mannschaft (nur Ausgabe, wird nicht gespeichert)
+    season = buildup_from_zone1(sequences.assign(matchId="Saison"))
     print(f"\nSpielaufbau ab Zone 1, alle Spiele ({squad}):")
-    print(own[own.Team == squad].drop(columns=["Spiel", "Team"]).to_string(index=False))
+    print(season[season.Team == squad].drop(columns=["Spiel", "Team"]).to_string(index=False))
     print(f"\nGespeichert in {folder}")
 
     # Hinweis auf übersprungene Spiele
