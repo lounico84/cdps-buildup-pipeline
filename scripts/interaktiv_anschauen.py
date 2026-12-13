@@ -1,6 +1,6 @@
-"""Testet die interaktiven Plotly-Grafiken: grüne Heatmap, Spielaufbau, Seiten, Passpfeile, Passströme und Ampel.
+"""Zeigt die interaktiven Plotly-Grafiken: grüne Heatmap, Spielaufbau, Seiten, Passpfeile, Passströme und Ampel.
 
-Start aus dem Projektordner: python -m notebooks.test_interaktiv
+Start aus dem Projektordner: python -m scripts.interaktiv_anschauen
 Die Grafiken werden als HTML-Dateien gespeichert, die Passpfeile werden im Browser geöffnet.
 """
 

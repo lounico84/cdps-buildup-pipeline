@@ -1,6 +1,6 @@
-"""Testet die Ballbesitz-Definitionen: Zone nur erreicht oder kontrolliert? Und das Ergebnis ab Zone 1.
+"""Zeigt die Ballbesitz-Definitionen: Zone nur erreicht oder kontrolliert? Und das Ergebnis ab Zone 1.
 
-Start aus dem Projektordner: python -m notebooks.test_ballbesitz
+Start aus dem Projektordner: python -m scripts.ballbesitz_anschauen
 """
 
 import pandas as pd

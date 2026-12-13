@@ -1,6 +1,6 @@
-"""Testet Login, Auswahl von Saison, Mannschaft und Spiel, Events laden und bereinigen.
+"""Prüft Login, Auswahl von Saison, Mannschaft und Spiel, Events laden und bereinigen.
 
-Start aus dem Projektordner: python -m notebooks.test_verbindung
+Start aus dem Projektordner: python -m scripts.verbindung_pruefen
 """
 
 from src.ingestion.impect_api import connect, get_iterations, get_matches, get_squads, load_events, matches_of_squad

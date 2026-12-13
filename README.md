@@ -32,15 +32,18 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3. Künstliches Testspiel erzeugen (landet in data/raw)
-python -m notebooks.testdaten_erstellen
+python -m scripts.testdaten_erstellen
 
-# 4. Pipeline-Schritte testen (im Menü das Spiel „Team Blau - Team Rot“ wählen)
-python -m notebooks.test_zonen        # Zonen und Druck pro Aktion
-python -m notebooks.test_sequenzen    # Ballbesitze: von Zone 1 in Zone 2/3?
+# 4. Pipeline-Schritte anschauen (im Menü das Spiel „Team Blau - Team Rot“ wählen)
+python -m scripts.zonen_anschauen        # Zonen und Druck pro Aktion
+python -m scripts.sequenzen_anschauen    # Ballbesitze: von Zone 1 in Zone 2/3?
+
+# 5. Automatische Tests (brauchen keine Daten)
+python -m pytest
 ```
 
 Mit Impect-Zugang: Zugangsdaten in `.env` eintragen (Vorlage `.env.example`) und
-`python -m notebooks.test_verbindung` ausführen. Das Skript lädt echte Spiele nach `data/raw`.
+`python -m scripts.verbindung_pruefen` ausführen. Das Skript lädt echte Spiele nach `data/raw`.
 
 ## Struktur
 
@@ -54,8 +57,9 @@ src/
   events/         Event-Verarbeitung (Pässe, Ballbesitzphasen, ...)
   features/       Abgeleitete Merkmale (Zonen, Druckhöhe, ...)
   metrics/        Kennzahlen für Spielaufbau und Druck
+scripts/          Skripte zum Anschauen einzelner Schritte (fragen nach Spiel und Team)
 notebooks/        Explorative Analysen
 dashboard/        Dashboard
-tests/            Tests
+tests/            Automatische Tests (python -m pytest)
 docs/             Dokumentation
 ```

@@ -1,6 +1,6 @@
-"""Testet Schritt 5: Zonen und Druck pro Event.
+"""Zeigt Schritt 5: Zonen und Druck pro Event.
 
-Start aus dem Projektordner: python -m notebooks.test_zonen
+Start aus dem Projektordner: python -m scripts.zonen_anschauen
 """
 
 from src.features.zones import add_zone_features

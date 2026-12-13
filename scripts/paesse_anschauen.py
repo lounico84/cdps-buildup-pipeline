@@ -1,6 +1,6 @@
-"""Testet Passrichtung (vorwärts / seitlich / rückwärts, zur Mitte / nach aussen) und Ausgang der Pässe.
+"""Zeigt Passrichtung (vorwärts / seitlich / rückwärts, zur Mitte / nach aussen) und Ausgang der Pässe.
 
-Start aus dem Projektordner: python -m notebooks.test_paesse
+Start aus dem Projektordner: python -m scripts.paesse_anschauen
 """
 
 import pandas as pd

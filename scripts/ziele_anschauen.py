@@ -1,6 +1,6 @@
-"""Testet die Ziele (Vorschlag aus config.GOALS) und die automatischen Aussagen pro Dashboard-Bereich.
+"""Zeigt die Ziele (Vorschlag aus config.GOALS) und die automatischen Aussagen pro Dashboard-Bereich.
 
-Start aus dem Projektordner: python -m notebooks.test_ziele
+Start aus dem Projektordner: python -m scripts.ziele_anschauen
 In einem einzelnen Spiel fehlen manche Aussagen, weil es zu wenige Ballbesitze oder Pässe hat (unter 30).
 """
 

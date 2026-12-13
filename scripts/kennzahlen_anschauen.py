@@ -1,6 +1,6 @@
-"""Testet Schritt 7: Kennzahlen zu Spielaufbau und Gegnerdruck.
+"""Zeigt Schritt 7: Kennzahlen zu Spielaufbau und Gegnerdruck.
 
-Start aus dem Projektordner: python -m notebooks.test_kennzahlen
+Start aus dem Projektordner: python -m scripts.kennzahlen_anschauen
 """
 
 import pandas as pd

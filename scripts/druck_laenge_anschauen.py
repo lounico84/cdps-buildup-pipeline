@@ -1,6 +1,6 @@
-"""Testet Erfolg nach Druck (Passgeber und Empfänger), nach Passlänge und das Rosendiagramm der Passrichtungen.
+"""Zeigt Erfolg nach Druck (Passgeber und Empfänger), nach Passlänge und das Rosendiagramm der Passrichtungen.
 
-Start aus dem Projektordner: python -m notebooks.test_druck_laenge
+Start aus dem Projektordner: python -m scripts.druck_laenge_anschauen
 Die Tabellen werden ausgegeben, die Grafiken als HTML gespeichert und das Rosendiagramm im Browser geöffnet.
 """
 

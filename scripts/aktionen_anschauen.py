@@ -1,6 +1,6 @@
-"""Testet Schritt 2: Aktionstyp und Seite pro Event.
+"""Zeigt Schritt 2: Aktionstyp und Seite pro Event.
 
-Start aus dem Projektordner: python -m notebooks.test_aktionen
+Start aus dem Projektordner: python -m scripts.aktionen_anschauen
 """
 
 import pandas as pd

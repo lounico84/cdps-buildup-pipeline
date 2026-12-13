@@ -1,6 +1,6 @@
-"""Testet Schritt 6: Ballbesitz-Sequenzen.
+"""Zeigt Schritt 6: Ballbesitz-Sequenzen.
 
-Start aus dem Projektordner: python -m notebooks.test_sequenzen
+Start aus dem Projektordner: python -m scripts.sequenzen_anschauen
 """
 
 from src.events.sequences import build_sequences

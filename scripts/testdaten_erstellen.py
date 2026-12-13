@@ -1,7 +1,7 @@
 """Erstellt ein künstliches Testspiel in data/raw, damit man ohne Impect-Zugang testen kann.
 
 Die Daten sind zufällig erzeugt, haben aber dasselbe Format wie die Impect-Events.
-Start aus dem Projektordner: python -m notebooks.testdaten_erstellen
+Start aus dem Projektordner: python -m scripts.testdaten_erstellen
 """
 
 import numpy as np
@@ -144,4 +144,4 @@ if __name__ == "__main__":
     path = DATA_RAW / f"events_{MATCH_ID}.parquet"
     make_match().to_parquet(path, index=False)
     print(f"Testspiel gespeichert: {path}")
-    print("Jetzt z. B. testen mit: python -m notebooks.test_sequenzen")
+    print("Jetzt z. B. anschauen mit: python -m scripts.sequenzen_anschauen")

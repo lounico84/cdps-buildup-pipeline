@@ -1,6 +1,6 @@
-"""Testet Schritt 4b: Wie und über welche Seite kommt ein Team aus Zone 1 raus und von Zone 2 in Zone 3?
+"""Zeigt Schritt 4b: Wie und über welche Seite kommt ein Team aus Zone 1 raus und von Zone 2 in Zone 3?
 
-Start aus dem Projektordner: python -m notebooks.test_routen
+Start aus dem Projektordner: python -m scripts.routen_anschauen
 """
 
 import pandas as pd

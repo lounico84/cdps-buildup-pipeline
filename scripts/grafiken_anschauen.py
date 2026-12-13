@@ -1,6 +1,6 @@
-"""Testet die Grafiken auf dem Spielfeld mit mplsoccer.
+"""Zeigt die Grafiken auf dem Spielfeld mit mplsoccer.
 
-Start aus dem Projektordner: python -m notebooks.test_grafiken
+Start aus dem Projektordner: python -m scripts.grafiken_anschauen
 Die Bilder werden in data/processed/grafiken gespeichert.
 """
 

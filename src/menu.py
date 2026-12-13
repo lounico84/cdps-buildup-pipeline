@@ -21,7 +21,7 @@ def choose_local_match() -> int:
     # Lokale Spiele suchen
     matches = get_local_matches()
     if matches.empty:
-        raise SystemExit("Noch keine Spiele in data/raw. Zuerst notebooks.test_verbindung ausführen.")
+        raise SystemExit("Noch keine Spiele in data/raw. Zuerst scripts.verbindung_pruefen ausführen.")
 
     # Auswahl anzeigen: Datum | Heim - Auswärts
     labels = [f"{row.dateTime[:10]} | {row.homeSquadName} - {row.awaySquadName}" for row in matches.itertuples()]
