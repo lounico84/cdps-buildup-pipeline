@@ -33,6 +33,8 @@ Die Pipeline schreibt pro Mannschaft vier Dateien nach `data/processed/<Mannscha
 Links in der Seitenleiste: Mannschaft, Spiel (alle oder eines) und die Seiten in zwei Gruppen.
 Jede Trainer-Seite beginnt mit einer Frage und einer Antwort in einem Satz, darunter höchstens drei Kennzahlen,
 eine Hauptgrafik, höchstens zwei Grafiken nebeneinander und die Zahlen als Tabelle zum Aufklappen.
+Die Übersicht zeigt nur die drei Kennzahlen. Farben: wir blau, Gegner grau, Druck orange, grün und rot nur für
+gut und schlecht (Regel in `src/visualization/style.py`).
 
 | Seite | Gruppe | Inhalt |
 |---|---|---|
@@ -96,6 +98,7 @@ src/
   events/           Ballbesitze (Start, Ende, erreichte Zonen, Ballverlust)
   metrics/          Kennzahlen und Aussagen in Worten
   visualization/    Plotly-Grafiken (Spielfeld, Spielaufbau, Pässe, Diagramme, Farben)
+.streamlit/         Aussehen des Dashboards (helles Thema, Grün des FC St. Gallen, ohne Deploy-Knopf)
 dashboard/          Streamlit-Dashboard: app.py (Daten, Seitenleiste, Navigation),
                     blocks.py (gemeinsame Bausteine), seiten/ (eine Datei pro Seite)
 scripts/            Einzelne Schritte anschauen (fragen nach Spiel und Team)

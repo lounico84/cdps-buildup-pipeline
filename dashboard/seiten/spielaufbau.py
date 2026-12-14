@@ -27,11 +27,10 @@ show_chart(plot_start_types(types, "zone3", 3))
 left, right = st.columns(2)
 show_chart(plot_side_panel(sequences, squad, "zone1"), left)
 show_chart(plot_side_panel(sequences, squad, "zone2"), right)
-st.caption("Pfeildicke = Anteil der Versuche über diese Seite. „klappen“ = der Versuch kommt an, "
-           "„danach in Zone 3“ = der Ballbesitz erreicht später Zone 3.")
+st.caption("Pfeildicke = Anteil der Versuche über diese Seite. Mehr dazu im Glossar unter „Seite“.")
 
 # Zahlen pro Starttyp als Tabelle
-show_table(types[["startType", "Seite", "n", "zone2", "zone3"]].round(0).rename(columns={
+show_table(types[["startType", "Seite", "n", "zone2", "zone3"]].rename(columns={
     "startType": "Start des Ballbesitzes", "n": "Ballbesitze ab Zone 1", "zone2": "Zone 2 erreicht (%)",
     "zone3": "Zone 3 erreicht (%)",
 }))

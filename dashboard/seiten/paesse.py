@@ -25,7 +25,8 @@ st.markdown(length_sentence(all_passes))
 # Drei Kennzahlen: Anteil angekommen, mit Abstand zum Ziel (Vorschlag)
 for column, (label, value, n, goal) in zip(st.columns(3), pass_metrics(all_passes)):
     delta = None if goal is None or pd.isna(value) else f"{value - goal:+.0f} Prozentpunkte zum Ziel ({goal} %)"
-    column.metric(f"{label} angekommen (n={n})", "keine Daten" if pd.isna(value) else f"{value:.0f} %", delta=delta)
+    column.metric(f"{label} angekommen", "keine Daten" if pd.isna(value) else f"{value:.0f} %", delta=delta,
+                  help=f"Von {n} Pässen.")
 
 # Filter in einer Reihe: Zone, Phase, Ausgang, Richtung (gelten für die Grafiken darunter)
 col1, col2, col3, col4 = st.columns(4)

@@ -3,7 +3,7 @@
 import streamlit as st
 
 from dashboard.blocks import show_chart, show_insights, show_table
-from src.config import MIN_PASSES, PRESSURE_BINS, PRESSURE_LABELS
+from src.config import PRESSURE_BINS, PRESSURE_LABELS
 from src.metrics.insights import light_insights
 from src.metrics.passes import angle_rose, light_sentences, mean_direction, pass_light, success_by
 from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
@@ -38,13 +38,11 @@ else:
 
     # Warum ein Befund Zufall sein kann, und alle Zahlen als Tabelle
     tested = int((light.Ampel != "grau").sum())
-    st.caption(f"Klar heisst: der Unsicherheitsbereich (95 %, Wilson) liegt ganz über oder unter dem Strich. "
-               f"Unter {MIN_PASSES} Pässen gibt es keine Aussage. Bei {tested} geprüften Passarten kann etwa "
-               f"{max(1, round(tested * 0.05))} Befund reiner Zufall sein: im Video prüfen.")
+    st.caption(f"Bei {tested} geprüften Passarten kann etwa {max(1, round(tested * 0.05))} Befund Zufall sein: "
+               "im Video prüfen. Mehr dazu im Glossar unter „Ampel“.")
     show_table(light)
 
 # Druck auf den Empfänger: kommt sein nächster Pass an?
-st.subheader("Druck auf den Empfänger")
 show_chart(plot_success_bars(
     success_by(passes, "receptionPressure", PRESSURE_BINS, PRESSURE_LABELS, success="receiverNextPassSuccess"),
     "Druck auf den Empfänger", "Kommt sein nächster Pass an? | nur wenn er selbst weiterspielt",
@@ -53,7 +51,6 @@ show_chart(plot_success_bars(
 
 # Mittlere Passrichtung und Rose
 st.subheader("Passrichtung")
-st.caption("0 Grad = vorwärts, 90 = links, 270 = rechts (Vektormittel). Konzentration R: 1 = alle Pässe in "
-           "dieselbe Richtung, 0 = gleichmässig verteilt. Bei kleinem R sagt die mittlere Richtung wenig aus.")
+st.caption("0 Grad = vorwärts, 90 = links, 270 = rechts. Konzentration R erklärt das Glossar unter „Passrichtung“.")
 st.dataframe(mean_direction(events, squad), hide_index=True)
 show_chart(plot_angle_rose(angle_rose(passes), squad))

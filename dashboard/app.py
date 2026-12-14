@@ -45,6 +45,13 @@ def load(folder_name: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     return sequences, events, pd.read_csv(folder / "spiele.csv", encoding="utf-8-sig")
 
 
+def season_text(dates: pd.Series) -> str:
+    """Saison aus dem ersten Spieldatum, z. B. "2026-08-08" -> "Saison 26/27" (eine Saison beginnt im Juli)."""
+    first = pd.to_datetime(dates.min())
+    start = first.year if first.month >= 7 else first.year - 1
+    return f"Saison {start % 100:02d}/{(start + 1) % 100:02d}"
+
+
 def is_current(folder_name: str, sequences: pd.DataFrame, events: pd.DataFrame) -> bool:
     """Stammen die Daten von der aktuellen Pipeline? (team.json vorhanden und alle nötigen Spalten da)"""
     has_team = (DATA_PROCESSED / folder_name / "team.json").exists()
@@ -55,7 +62,7 @@ def is_current(folder_name: str, sequences: pd.DataFrame, events: pd.DataFrame) 
 def main() -> None:
     """Seitenleiste (Mannschaft, Spiel), Prüfung der Daten, Auswahl für die Seiten und Navigation."""
     st.set_page_config(page_title="Spielaufbau", layout="wide")
-    st.title("Spielaufbau: Wie kommen wir von Zone 1 nach vorne?")
+    st.title("Spielaufbau")
 
     # Mannschaften = Ordner in data/processed, für die die Pipeline gelaufen ist
     teams = sorted(folder.name for folder in DATA_PROCESSED.iterdir() if (folder / "sequences.parquet").exists())
@@ -74,10 +81,10 @@ def main() -> None:
         st.warning("Die Daten sind veraltet. Bitte die Pipeline für diese Mannschaft nochmals ausführen.")
         st.stop()
 
-    # Alle Spiele oder ein einzelnes (mit Resultat)
+    # Alle Spiele oder ein einzelnes (Datum als 08.08.2026, mit Resultat)
     matches = matches.sort_values("Datum")
-    labels = ["Alle Spiele"] + [f"{row.Datum} gegen {row.Gegner} ({row.Ort}) {row.Resultat}"
-                                for row in matches.itertuples()]
+    labels = ["Alle Spiele"] + [f"{row.Datum[8:10]}.{row.Datum[5:7]}.{row.Datum[:4]} gegen {row.Gegner} "
+                                f"({row.Ort}) {row.Resultat}" for row in matches.itertuples()]
     choice = st.sidebar.selectbox("Spiel", labels)
     match_id, sequences, events = None, season, season_events
     if choice != "Alle Spiele":
@@ -90,6 +97,12 @@ def main() -> None:
         if n < MIN_PASSES:
             st.sidebar.info(f"Nur {n} Ballbesitze ab Zone 1. Die Prozente schwanken stark, "
                             "zum Vergleich besser „Alle Spiele“ wählen.")
+
+    # Graue Zeile unter dem Titel: Mannschaft, Saison und alle Spiele oder das gewählte Spiel
+    if match_id is None:
+        st.caption(f"{squad} | {season_text(matches.Datum)} | {len(matches)} Spiel{'e' if len(matches) != 1 else ''}")
+    else:
+        st.caption(f"{squad} | {choice}")
 
     # Auswahl für die Seiten speichern
     st.session_state.folder_name = folder_name

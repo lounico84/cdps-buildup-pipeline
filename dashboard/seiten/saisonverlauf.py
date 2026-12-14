@@ -25,6 +25,6 @@ st.caption("Zeigt immer alle Spiele, unabhängig von der Auswahl in der Seitenle
            + (f" Wenige Daten (unter {MIN_PASSES} Ballbesitze ab Zone 1): {', '.join(few.Label)}." if len(few) else ""))
 
 # Gleiche Zahlen als Tabelle
-show_table(table[["Label", "Ausgang", "n", "zone2", "zone3"]].round(0).rename(columns={
+show_table(table[["Label", "Ausgang", "n", "zone2", "zone3"]].rename(columns={
     "Label": "Spiel", "n": "Ballbesitze ab Zone 1", "zone2": "Zone 2 erreicht (%)", "zone3": "Zone 3 erreicht (%)",
 }))

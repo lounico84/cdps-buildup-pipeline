@@ -8,7 +8,7 @@ from src.helpers import direction_text, minute, percent_text
 from src.metrics.passes import CATEGORY_WORDS
 from src.visualization.pitch import X_EDGES, Y_EDGES, Y_NAMES, add_teams, pitch_figure, zone_of
 from src.visualization.style import (
-    FLOW_BLUES, FLOW_STEPS, FONT, GRID, INK, LIGHT_COLORS, OUTCOME_STYLE, SURFACE, title_layout,
+    FLOW_BLUES, FLOW_STEPS, GRID, INK, LIGHT_COLORS, OUTCOME_STYLE, PITCH_HEIGHT, apply_layout, bar_height,
 )
 
 
@@ -59,18 +59,21 @@ def plot_pass_arrows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner",
     # Titel mit Anteil angekommen, Legende unter dem Feld
     arrived = percent_text(passes.passSuccess.astype(float).mean() if len(passes) else float("nan"))
     add_teams(fig, squad, opponent)
-    fig.update_layout(
-        title=title_layout("Wohin spielen wir die Pässe?",
-                           f"{squad} | {len(passes)} Pässe | {arrived} beim Mitspieler angekommen | Spielrichtung →<br>"
-                           "Durchgezogen = angekommen | gepunktet = nicht angekommen | Legende anklicken zum Ein-/Ausblenden"),
-        legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center"),
-    )
+    apply_layout(fig, "Wohin spielen wir die Pässe?",
+                 f"{squad} | {len(passes)} Pässe | {arrived} beim Mitspieler angekommen | Spielrichtung →<br>"
+                 "Durchgezogen = angekommen | gepunktet = nicht angekommen | Legende anklicken zum Ein-/Ausblenden",
+                 PITCH_HEIGHT)
+    fig.update_layout(legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center"))
     return fig
 
 
 def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") -> go.Figure:
     """Ein Pfeil pro Feld: zeigt in die durchschnittliche Passrichtung, je mehr Pässe, desto dicker und dunkler."""
     fig = pitch_figure()
+    add_teams(fig, squad, opponent)
+    apply_layout(fig, "Passströme", f"{squad} | {len(passes)} Pässe | Spielrichtung →<br>"
+                                    "Pfeil = durchschnittliche Richtung ab diesem Feld | dicker und dunkler = mehr Pässe",
+                 PITCH_HEIGHT)
 
     # Feld (6 in der Länge, 3 in der Breite) für jeden Pass bestimmen
     passes = passes.assign(
@@ -106,12 +109,6 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
     fig.add_trace(go.Scatter(x=cells.x, y=cells.y, mode="markers", text=hover, hovertemplate="%{text}<extra></extra>",
                              marker=dict(size=40, color=cells.n, colorscale=FLOW_BLUES, opacity=0, showscale=True,
                                          colorbar=dict(title="Pässe", thickness=12, len=0.6))))
-
-    # Titel
-    add_teams(fig, squad, opponent)
-    fig.update_layout(title=title_layout(
-        "Passströme", f"{squad} | {len(passes)} Pässe | Spielrichtung →<br>"
-                      "Pfeil = durchschnittliche Richtung ab diesem Feld | dicker und dunkler = mehr Pässe"))
     return fig
 
 
@@ -152,13 +149,9 @@ def plot_pass_light(light: pd.DataFrame, zone: int, squad: str) -> go.Figure:
         marker=dict(symbol="line-ns", size=24, color=INK, line=dict(color=INK, width=2)),
     ))
 
-    fig.update_layout(
-        height=150 + 36 * len(part), plot_bgcolor=SURFACE, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK),
-        margin=dict(l=10, r=20, t=90, b=30), bargap=0.3,
-        xaxis=dict(range=[0, 100], ticksuffix=" %", gridcolor=GRID, zeroline=False),
-        yaxis=dict(autorange="reversed", automargin=True),
-        title=title_layout(f"Zone {zone}: Welche Pässe kommen öfter an?",
-                           f"{squad} | Strich = alle Pässe aus Zone {zone} in dieselbe Richtung | "
-                           "grün = klar öfter, rot = klar seltener"),
-    )
+    apply_layout(fig, f"Zone {zone}: Welche Pässe kommen öfter an?",
+                 f"{squad} | Strich = alle Pässe aus Zone {zone} in dieselbe Richtung | "
+                 "grün = klar öfter, rot = klar seltener", bar_height(len(part)))
+    fig.update_layout(bargap=0.3, xaxis=dict(range=[0, 100], ticksuffix=" %", gridcolor=GRID, zeroline=False),
+                      yaxis=dict(autorange="reversed", automargin=True))
     return fig

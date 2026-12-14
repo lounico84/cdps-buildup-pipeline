@@ -7,19 +7,9 @@ import plotly.graph_objects as go
 from src.config import GOALS, MIN_PASSES
 from src.metrics.season import THEM, US
 from src.visualization.style import (
-    BLUE, DARK_BLUE, FONT, GREY, GRID, INK, INK_SECONDARY, OPPONENT, RESULT_STYLE, SUCCESS_BLUES, SURFACE, subtitle,
-    title_layout,
+    BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, OPPONENT, RESULT_STYLE, SUCCESS_BLUES, SURFACE, apply_layout,
+    bar_height,
 )
-
-
-def base_layout(fig: go.Figure, title: str, info: str, height: int = 460) -> None:
-    """Gemeinsames Aussehen der Diagramme: Fläche, Schrift, Titel oben links, feines Gitter."""
-    fig.update_layout(
-        height=height, plot_bgcolor=SURFACE, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK),
-        margin=dict(l=70, r=20, t=100, b=40), title=title_layout(title, info),
-        yaxis=dict(gridcolor=GRID, zeroline=False, automargin=True),
-        xaxis=dict(showgrid=False, automargin=True),
-    )
 
 
 def plot_season(table: pd.DataFrame) -> go.Figure:
@@ -58,31 +48,30 @@ def plot_season(table: pd.DataFrame) -> go.Figure:
                 text=[h for h, p in zip(hover, part) if p], hovertemplate="%{text}<extra></extra>",
             ))
 
-    base_layout(fig, "Wie weit kommen wir in jedem Spiel?",
-                f"Anteil der Ballbesitze ab Zone 1, die Zone 2 bzw. Zone 3 erreichen | {len(table)} Spiele | "
-                "Zeichen = Resultat", height=480)
+    apply_layout(fig, "Wie weit kommen wir in jedem Spiel?",
+                 f"Anteil der Ballbesitze ab Zone 1, die Zone 2 bzw. Zone 3 erreichen | {len(table)} Spiele | "
+                 "Zeichen = Resultat", right=70)
     fig.update_layout(legend=dict(orientation="h", y=1.02, x=1, xanchor="right", yanchor="bottom"),
-                      yaxis=dict(range=[0, 100], ticksuffix=" %"), xaxis=dict(tickangle=-30),
-                      margin=dict(r=70))
+                      yaxis=dict(range=[0, 100], ticksuffix=" %", gridcolor=GRID, zeroline=False, automargin=True),
+                      xaxis=dict(tickangle=-30, showgrid=False, automargin=True))
     return fig
 
 
 def plot_match_bars(table: pd.DataFrame, column: str, title: str, info: str, unit: str,
-                    line: float | None = None, line_label: str = "") -> go.Figure:
-    """Ein liegender Balken pro Spiel (erstes Spiel oben), Wert und n neben dem Balken, optional eine Linie."""
+                    line: float | None = None) -> go.Figure:
+    """Ein liegender Balken pro Spiel (erstes Spiel oben), Wert und n neben dem Balken, optional eine gestrichelte
+    Linie (ihre Bedeutung gehört in den Untertitel info)."""
     fig = go.Figure(go.Bar(
         y=table.Label, x=table[column], orientation="h", marker=dict(color=BLUE, cornerradius=4),
         text=[f"{v:.0f}{unit} | n={n}" for v, n in zip(table[column], table.n)],
         textposition="outside", textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
         hovertemplate="%{y}<br>%{x:.0f}" + unit + "<extra></extra>",
     ))
-    # Senkrechte gestrichelte Linie (z. B. Grenze für hohes Pressing), beschriftet über dem Diagramm
+    # Senkrechte gestrichelte Linie (z. B. Grenze für hohes Pressing)
     if line is not None:
-        fig.add_vline(x=line, line=dict(color=INK, width=1.5, dash="dash"), layer="below", annotation_text=line_label,
-                      annotation_position="top", annotation_font=dict(size=11, color=INK))
-    base_layout(fig, title, info, height=120 + 34 * len(table))
-    fig.update_layout(bargap=0.3, margin=dict(r=90, t=120),
-                      yaxis=dict(autorange="reversed", gridcolor=None, showgrid=False),
+        fig.add_vline(x=line, line=dict(color=INK, width=1.5, dash="dash"), layer="below")
+    apply_layout(fig, title, info, bar_height(len(table)), right=90)
+    fig.update_layout(bargap=0.3, yaxis=dict(autorange="reversed", showgrid=False, automargin=True),
                       xaxis=dict(showgrid=True, gridcolor=GRID, ticksuffix=unit, rangemode="tozero"))
     return fig
 
@@ -102,13 +91,13 @@ def plot_start_types(table: pd.DataFrame, column: str, zone: int) -> go.Figure:
             textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
             hovertemplate="%{y}<br>%{x:.0f} % erreichen Zone " + str(zone) + "<extra></extra>",
         ))
-    base_layout(fig, f"Zone {zone} erreicht nach Start des Ballbesitzes",
-                "Ballbesitze ab Zone 1 | wir blau, Gegner grau | n = Anzahl Ballbesitze", height=460)
-    fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08, margin=dict(r=90),
+    apply_layout(fig, f"Zone {zone} erreicht nach Start des Ballbesitzes",
+                 "Ballbesitze ab Zone 1 | wir blau, Gegner grau | n = Anzahl Ballbesitze", right=90)
+    fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08,
                       xaxis=dict(range=[0, 100], ticksuffix=" %", showgrid=True, gridcolor=GRID),
                       # Erster Starttyp oben, Wir über Gegner
-                      yaxis=dict(autorange="reversed", showgrid=False), legend=dict(traceorder="normal",
-                      orientation="h", y=-0.12, x=0, xanchor="left"))
+                      yaxis=dict(autorange="reversed", showgrid=False, automargin=True),
+                      legend=dict(traceorder="normal", orientation="h", y=-0.12, x=0, xanchor="left"))
     return fig
 
 
@@ -140,11 +129,9 @@ def plot_success_bars(table: pd.DataFrame, title: str, info: str, xlabel: str, r
                       annotation_text=f"alle Pässe {reference:.0f} %", annotation_position="top right",
                       annotation_font=dict(size=12, color=INK_SECONDARY))
 
+    apply_layout(fig, title, info)
     fig.update_layout(
-        height=500, plot_bgcolor=SURFACE, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK),
-        # Links genug Platz für Achsentitel und Prozentwerte
-        margin=dict(l=70, r=10, t=100, b=40), bargap=0.25, showlegend=False,
-        title=title_layout(title, info),
+        bargap=0.25, showlegend=False,
         xaxis=dict(title=dict(text=xlabel, standoff=12), showgrid=False, automargin=True),
         yaxis=dict(title=dict(text="angekommen", standoff=8), range=[0, 100], gridcolor=GRID, zeroline=False,
                    ticksuffix=" %", automargin=True),
@@ -174,16 +161,14 @@ def plot_angle_rose(rose: pd.DataFrame, squad: str) -> go.Figure:
         text=hover, hovertemplate="%{text}<extra></extra>",
     ))
 
-    # Titel und Untertitel zuerst als Text zusammensetzen
+    # Untertitel zuerst als Text zusammensetzen
     total = int(rose["Pässe"].sum())
     info = (f"{squad} | {total} Pässe<br>Länge = Anzahl Pässe | dunkler = mehr angekommen<br>"
             "Wie auf dem Spielfeld: vorwärts = nach rechts (Spielrichtung →)")
-    title = "<b>In welche Richtung spielen wir?</b><br>" + subtitle(info)
+    apply_layout(fig, "In welche Richtung spielen wir?", info, height=520)
     fig.update_layout(
-        height=500, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK), margin=dict(l=80, r=80, t=160, b=90),
-        title=dict(text=title,
-                   # Titel ganz oben verankern, damit die Untertitel nicht ins Diagramm rutschen
-                   x=0.01, xanchor="left", y=0.96, yanchor="top", font=dict(size=18)),
+        # Platz links und rechts für die Beschriftung, unten für die Farbskala
+        margin=dict(l=80, r=80, b=90),
         polar=dict(
             bgcolor=SURFACE,
             # 0 Grad rechts, Gegenuhrzeigersinn: 90 Grad (links aus Sicht des Teams) oben, wie auf dem Spielfeld

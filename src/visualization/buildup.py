@@ -12,7 +12,7 @@ from src.visualization.pitch import (
     DIM, X_EDGES, Y_EDGES, Y_NAMES, add_teams, add_zone_lines, pitch_figure, zone_of,
 )
 from src.visualization.style import (
-    BLUE, GREENS, INK, INK_SECONDARY, MUTED, OPPONENT, ORANGES, SURFACE, title_layout,
+    BLUE, BLUES, HALF_PITCH_HEIGHT, INK, INK_SECONDARY, MUTED, OPPONENT, ORANGES, PITCH_HEIGHT, SURFACE, apply_layout,
 )
 
 # Breite der Streifen für den Untertitel der Heatmaps (die Mitte ist schmaler als die Seiten)
@@ -27,24 +27,24 @@ def field_heatmap(actions: pd.DataFrame, colorscale: list, opacity: float, what:
 
     # Text für den Tooltip pro Feld
     x_centers = (X_EDGES[:-1] + X_EDGES[1:]) / 2
-    hover = [[f"Zone {zone_of(x)} | {Y_NAMES[row]}<br>{int(counts[row, col])} {what} | {shares[row, col]:.0%}"
+    hover = [[f"Zone {zone_of(x)} | {Y_NAMES[row]}<br>{int(counts[row, col])} {what} | {percent_text(shares[row, col])}"
               for col, x in enumerate(x_centers)] for row in range(len(Y_NAMES))]
 
-    # Heatmap auf dem Spielfeld, Anteil als Zahl in jedem Feld.
+    # Heatmap auf dem Spielfeld, Anteil in Prozent als Zahl in jedem Feld (z. B. "12 %").
     # x und y als Feldgrenzen (ein Wert mehr als Felder), weil die Streifen verschieden breit sind
     fig = pitch_figure()
     fig.add_trace(go.Heatmap(
-        x=X_EDGES, y=Y_EDGES, z=shares,
+        x=X_EDGES, y=Y_EDGES, z=shares * 100,
         colorscale=colorscale, zmin=0, opacity=opacity,
         xgap=3, ygap=3, showscale=False,
         text=hover, hovertemplate="%{text}<extra></extra>",
-        texttemplate="%{z:.0%}", textfont=dict(size=13),
+        texttemplate="%{z:.0f} %", textfont=dict(size=13),
     ))
     return fig
 
 
 def plot_activity_heatmap(events: pd.DataFrame, squad: str, opacity: float = 0.85, passes_only: bool = False) -> go.Figure:
-    """Grüne Heatmap: Wo spielt das Team mit Ball? Je häufiger ein Feld bespielt wird, desto dunkler grün."""
+    """Blaue Heatmap: Wo spielt das Team mit Ball? Je häufiger ein Feld bespielt wird, desto dunkler blau."""
     # Aktionen des Teams mit Ball (optional nur Pässe), Startpunkt der Aktion
     own = events[(events.squadName == squad) & events.inPossession & events.startAdjCoordinatesX.notna()]
     if passes_only:
@@ -52,10 +52,10 @@ def plot_activity_heatmap(events: pd.DataFrame, squad: str, opacity: float = 0.8
 
     # Heatmap und Titel
     what = "Pässe" if passes_only else "Ballaktionen"
-    fig = field_heatmap(own, GREENS, opacity, what)
+    fig = field_heatmap(own, BLUES, opacity, what)
     add_teams(fig, squad, opponent_name(events, squad))
     info = f"{squad} | {len(own)} {what} | Anteil pro Feld<br>{STRIPE_WIDTHS} | Spielrichtung →"
-    fig.update_layout(title=title_layout("Wo spielen wir?", info))
+    apply_layout(fig, "Wo spielen wir?", info, PITCH_HEIGHT)
     return fig
 
 
@@ -65,9 +65,9 @@ def plot_pressure_heatmap(events: pd.DataFrame, squad: str) -> go.Figure:
     pressured = events[(events.squadName == squad) & events.underPressure & events.startAdjCoordinatesX.notna()]
     fig = field_heatmap(pressured, ORANGES, 0.9, "Aktionen unter Druck")
     add_teams(fig, squad, opponent_name(events, squad))
-    fig.update_layout(title=title_layout(
-        "Wo setzt uns der Gegner unter Druck?",
-        f"{squad} | {len(pressured)} eigene Aktionen unter Druck | Anteil pro Feld<br>{STRIPE_WIDTHS} | Spielrichtung →"))
+    apply_layout(fig, "Wo setzt uns der Gegner unter Druck?",
+                 f"{squad} | {len(pressured)} eigene Aktionen unter Druck | Anteil pro Feld<br>{STRIPE_WIDTHS} | "
+                 "Spielrichtung →", PITCH_HEIGHT)
     if pressured.empty:
         return fig
 
@@ -101,11 +101,11 @@ def plot_buildup_phase(sequences: pd.DataFrame, squad: str, phase: str) -> go.Fi
     zone1, other = in_phase[in_phase.squadName == squad], in_phase[in_phase.squadName != squad]
 
     # Spielfeld mit Zonen und Titel
-    fig = pitch_figure(height=430)
+    fig = pitch_figure()
     add_zone_lines(fig)
     add_teams(fig, squad, opponent_name(sequences, squad))
-    info = f"Ballbesitze ab Zone 1: wir n={len(zone1)}, Gegner n={len(other)}<br>blau wir, grau Gegner | Spielrichtung →"
-    fig.update_layout(title=title_layout(PHASE_LABELS[phase], info, 16))
+    info = f"{len(zone1)} Ballbesitze ab Zone 1, Gegner {len(other)}<br>blau wir, grau Gegner | Spielrichtung →"
+    apply_layout(fig, PHASE_LABELS[phase], info, HALF_PITCH_HEIGHT)
     if zone1.empty:
         fig.add_annotation(x=0, y=0, text="Keine Ballbesitze", showarrow=False, font=dict(size=14, color=MUTED))
         return fig
@@ -123,14 +123,14 @@ def plot_buildup_phase(sequences: pd.DataFrame, squad: str, phase: str) -> go.Fi
         # Blau wir (breit, Zahl gross), grau der Gegner daneben (schmal, Zahl klein)
         blue_right = right if zone == 0 else middle - 1
         label = caption if zone == 0 else "wir"
-        centers.append(zone_bar(fig, left, blue_right, ours, BLUE, f"<b>{ours:.0%}</b><br><span style='font-size:11px;"
+        centers.append(zone_bar(fig, left, blue_right, ours, BLUE, f"<b>{percent_text(ours)}</b><br><span style='font-size:11px;"
                                 f"color:{INK_SECONDARY}'>{label}</span>", 18))
-        hover.append(f"{PHASE_LABELS[phase]}<br>wir: {ours:.0%} {caption} Zone {zone + 1} (n={len(zone1)})".replace(
+        hover.append(f"{PHASE_LABELS[phase]}<br>wir: {percent_text(ours)} {caption} Zone {zone + 1} (n={len(zone1)})".replace(
             "starten hier Zone 1", "starten in Zone 1"))
         if theirs is not None and zone > 0:
             centers.append(zone_bar(fig, middle + 1, right, theirs, OPPONENT, f"<span style='color:{INK_SECONDARY}'>"
-                                    f"Gegner<br>{theirs:.0%}</span>", 12))
-            hover.append(f"{PHASE_LABELS[phase]}<br>Gegner: {theirs:.0%} {caption} Zone {zone + 1} (n={len(other)})")
+                                    f"Gegner<br>{percent_text(theirs)}</span>", 12))
+            hover.append(f"{PHASE_LABELS[phase]}<br>Gegner: {percent_text(theirs)} {caption} Zone {zone + 1} (n={len(other)})")
 
     # Unsichtbare Punkte in den Balken für den Tooltip
     fig.add_trace(go.Scatter(x=[c[0] for c in centers], y=[c[1] for c in centers], mode="markers", text=hover,
@@ -155,11 +155,11 @@ def plot_side_panel(sequences: pd.DataFrame, squad: str, step: str) -> go.Figure
         x_start, x_end, title, missing = -4, 21, "Von Zone 2 in Zone 3", "ohne Versuch in Zone 3"
 
     # Spielfeld mit Zonen und Titel
-    fig = pitch_figure(height=430)
+    fig = pitch_figure()
     add_zone_lines(fig)
     add_teams(fig, squad, opponent_name(sequences, squad))
     info = f"{len(data)} Ballbesitze | {int(data[side_col].isna().sum())} {missing} | Spielrichtung →"
-    fig.update_layout(title=title_layout(title, info, 16))
+    apply_layout(fig, title, info, HALF_PITCH_HEIGHT)
 
     # Seiten mit feinen Linien trennen (beschriftet wird die Seite direkt im Text beim Pfeil)
     for y in (SIDE_EDGE, -SIDE_EDGE):
@@ -184,7 +184,7 @@ def plot_side_panel(sequences: pd.DataFrame, squad: str, step: str) -> go.Figure
         zone3 = percent_text(part.reachedZone3.mean())
         fig.add_annotation(
             x=x_start, y=y + 2, xanchor="left", yanchor="bottom", showarrow=False, align="left",
-            text=f"<b>{side.capitalize()}: {len(part)} Versuche | {share:.0%}</b><br>"
+            text=f"<b>{side.capitalize()}: {len(part)} Versuche | {percent_text(share)}</b><br>"
                  f"<span style='font-size:11px;color:{INK_SECONDARY}'>{success} klappen | "
                  f"{zone3} danach in Zone 3</span>",
             font=dict(size=12, color=INK), bgcolor=SURFACE,
@@ -195,7 +195,7 @@ def plot_side_panel(sequences: pd.DataFrame, squad: str, step: str) -> go.Figure
         if direct_col:
             details.insert(0, f"{int(part[direct_col].astype('boolean').sum())} direkt in Zone 3")
         points.append(((x_start + x_end) / 2, y))
-        hover.append(f"{title} | {side}<br>{len(part)} Versuche ({share:.0%} aller Versuche)<br>" + "<br>".join(details))
+        hover.append(f"{title} | {side}<br>{len(part)} Versuche ({percent_text(share)} aller Versuche)<br>" + "<br>".join(details))
 
     # Unsichtbare Punkte auf den Pfeilen für den Tooltip
     if points:

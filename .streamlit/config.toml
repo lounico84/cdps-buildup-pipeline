@@ -1,0 +1,11 @@
+# Aussehen des Dashboards (wird von Streamlit beim Start automatisch gelesen)
+
+[theme]
+# Immer hell, auch wenn der Computer auf dunkel eingestellt ist
+base = "light"
+# Grün des FC St. Gallen (angenähert) für Schieberegler, Auswahl und Links
+primaryColor = "#00843d"
+
+[client]
+# Nur Ansicht: kein "Deploy"-Knopf oben rechts
+toolbarMode = "viewer"

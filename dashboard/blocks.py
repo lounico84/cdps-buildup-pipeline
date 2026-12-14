@@ -21,7 +21,10 @@ def show_insights(goals: list[str], facts: list[str]) -> None:
                 st.markdown(f"- {line}")
 
 
-def show_table(table: pd.DataFrame) -> None:
-    """Die Zahlen hinter den Grafiken, zugeklappt am Ende der Seite."""
-    with st.expander("Zahlen als Tabelle"):
+def show_table(table: pd.DataFrame, title: str = "Zahlen als Tabelle") -> None:
+    """Tabelle zum Aufklappen. Kommazahlen (Prozent, Meter) werden auf ganze Zahlen gerundet."""
+    table = table.copy()
+    for column in table.select_dtypes("float").columns:
+        table[column] = table[column].round().astype("Int64")
+    with st.expander(title):
         st.dataframe(table, hide_index=True, width="stretch")

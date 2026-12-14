@@ -28,14 +28,14 @@ if table.empty:
 left, right = st.columns(2)
 show_chart(plot_match_bars(
     table, "median", "Wie hoch presst der Gegner?",
-    "Median in Metern vom eigenen Tor | kleiner = Gegner presst höher", " m",
-    HIGH_PRESS_METRES, f"links davon: hohes Pressing ({HIGH_PRESS_METRES:g} m)"), left)
+    f"Median in Metern vom eigenen Tor<br>Strich bei {HIGH_PRESS_METRES:g} m: kürzere Balken = hohes Pressing", " m",
+    HIGH_PRESS_METRES), left)
 show_chart(plot_match_bars(
     table, "zone1", "Wie oft kommen wir in Zone 1 unter Druck?",
-    "Anteil der eigenen Aktionen unter Druck, die in Zone 1 sind", " %"), right)
+    "Anteil unserer Aktionen unter Druck, die in Zone 1 sind", " %"), right)
 st.caption("Die Balken zeigen immer alle Spiele. n = Anzahl eigene Aktionen unter Druck.")
 
 # Gleiche Zahlen als Tabelle
-show_table(table[["Label", "n", "median", "zone1"]].round(0).rename(columns={
+show_table(table[["Label", "n", "median", "zone1"]].rename(columns={
     "Label": "Spiel", "n": "Aktionen unter Druck", "median": "Median vom eigenen Tor (m)", "zone1": "Davon in Zone 1 (%)",
 }))

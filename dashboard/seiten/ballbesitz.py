@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 
-from dashboard.blocks import show_insights
+from dashboard.blocks import show_insights, show_table
 from src.config import POSSESSION_MIN_PASSES, POSSESSION_MIN_SECONDS
 from src.events.possession import add_control, control_stats
 from src.helpers import percent_text
@@ -48,16 +48,14 @@ controlled = add_control(events, sequences, min_passes, min_seconds, stats)
 own_zone1 = controlled[(controlled.squadName == squad) & (controlled.startZone == 1)]
 
 # Erreicht gegenüber kontrolliert, für Zone 2 und Zone 3
-n = len(own_zone1)
+count = f"Von {len(own_zone1)} Ballbesitzen ab Zone 1."
 col1, col2, col3, col4 = st.columns(4)
-col1.metric(f"Zone 2 erreicht (n={n})", percent_text(own_zone1.reachedZone2.mean()))
-col2.metric(f"Zone 2 kontrolliert (n={n})", percent_text(own_zone1.zone2Controlled.mean()))
-col3.metric(f"Zone 3 erreicht (n={n})", percent_text(own_zone1.reachedZone3.mean()))
-col4.metric(f"Zone 3 kontrolliert (n={n})", percent_text(own_zone1.zone3Controlled.mean()))
+col1.metric("Zone 2 erreicht", percent_text(own_zone1.reachedZone2.mean()), help=count)
+col2.metric("Zone 2 kontrolliert", percent_text(own_zone1.zone2Controlled.mean()), help=count)
+col3.metric("Zone 3 erreicht", percent_text(own_zone1.reachedZone3.mean()), help=count)
+col4.metric("Zone 3 kontrolliert", percent_text(own_zone1.zone3Controlled.mean()), help=count)
 
 # Ziel und Aussage mit der gewählten Definition, Ergebnis nach erstem Versuch, alle Varianten
 show_insights(*possession_insights(controlled, squad))
-st.markdown("**Ergebnis ab Zone 1 nach erstem Versuch nach vorne**")
-st.dataframe(zone1_outcomes(controlled, squad), hide_index=True, width="stretch")
-with st.expander("Alle Definitionen im Vergleich"):
-    st.dataframe(compare_definitions(events, sequences, squad, stats=stats), hide_index=True, width="stretch")
+show_table(zone1_outcomes(controlled, squad), "Ergebnis ab Zone 1 nach erstem Versuch nach vorne")
+show_table(compare_definitions(events, sequences, squad, stats=stats), "Alle Definitionen im Vergleich")

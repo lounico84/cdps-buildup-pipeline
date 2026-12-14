@@ -12,7 +12,6 @@ from src.config import (
 )
 from src.metrics.buildup import PHASE_LABELS
 from src.metrics.passes import success_by
-from src.metrics.season import THEM, US, team_rates
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
@@ -158,21 +157,6 @@ def light_insights(light: pd.DataFrame) -> tuple[list[str], list[str]]:
     facts = [f"Von {total} Pässen gehören **{green:.0f}\u00a0%** zu grünen Passarten (kommen öfter an als üblich) "
              f"und **{red:.0f}\u00a0%** zu roten (kommen seltener an)."]
     return goals, facts
-
-
-# ---------- Übersicht ----------
-
-def overview_sentence(sequences: pd.DataFrame, season: pd.DataFrame, squad: str, single_match: bool) -> str:
-    """Satz: Wie oft kommen wir aus Zone 1 bis Zone 3, verglichen mit dem Gegner (bei einem Spiel auch mit der Saison)?"""
-    rates = team_rates(sequences, squad)
-    us, them = rates[US], rates[THEM]
-    opponent = "beim Gegner" if single_match else "bei unseren Gegnern"
-    sentence = (f"Von {us['n']} Ballbesitzen ab Zone 1 kommen **{share(us['zone3'])}** bis Zone 3, "
-                f"{opponent} sind es {share(them['zone3'])} von {them['n']}.")
-    if single_match:
-        whole = team_rates(season, squad)[US]
-        sentence += f" Über die ganze Saison sind es bei uns {share(whole['zone3'])} von {whole['n']}."
-    return sentence
 
 
 # ---------- Saisonverlauf ----------

@@ -2,7 +2,6 @@
 
 import streamlit as st
 
-from src.config import SCENE_LOSS_ZONES
 from src.metrics.scenes import DEFAULT_SCENES, SCENE_TYPES, scene_list
 
 # Frage, Filter und Liste der Szenen
@@ -20,8 +19,6 @@ st.markdown(f"**{len(chosen)} Szenen** zum Anschauen, davon " + " und ".join(par
 
 # Tabelle als Hauptteil, Erklärung und Download
 st.dataframe(chosen, hide_index=True, width="stretch")
-zones = " oder ".join(str(zone) for zone in SCENE_LOSS_ZONES)
-st.caption(f"Gefährlicher Ballverlust: in Zone {zones} unter Druck, danach kommt der Gegner bis Zone 3 oder "
-           "schliesst ab. Spieler, Aktion, Zone und Druck gehören zur letzten Aktion des Ballbesitzes.")
+st.caption("Spieler, Aktion, Zone und Druck gehören zur letzten Aktion des Ballbesitzes. Begriffe im Glossar.")
 st.download_button("Als CSV herunterladen", chosen.to_csv(index=False).encode("utf-8-sig"),
                    file_name="szenen.csv", mime="text/csv")

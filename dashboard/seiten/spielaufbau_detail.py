@@ -28,7 +28,6 @@ else:
     st.info("Bitte mindestens einen Start des Ballbesitzes wählen.")
 
 # Wo spielen wir? Heatmap mit Regler
-st.subheader("Wo spielen wir?")
 left, right = st.columns(2)
 opacity = left.slider("Deckkraft der Heatmap", min_value=0.2, max_value=1.0, value=0.85, step=0.05)
 what = right.radio("Was zählt?", ["Alle Ballaktionen", "Nur Pässe"], horizontal=True)

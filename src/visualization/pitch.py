@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 from mplsoccer import Pitch
 
 from src.config import SIDE_EDGE, ZONE_EDGES
-from src.visualization.style import BLUE, FONT, INK, INK_SECONDARY, MUTED, PITCH_LINES, SURFACE
+from src.visualization.style import BLUE, INK_SECONDARY, MUTED, PITCH_LINES
 
 # Masse des Impect-Spielfelds (Ursprung in der Mitte, 105 x 68 m)
 DIM = Pitch(pitch_type="impect").dim
@@ -46,8 +46,8 @@ def penalty_arc(side: int) -> dict:
     return dict(type="path", path=path, line=dict(color=PITCH_LINES, width=1.5), layer="above")
 
 
-def pitch_figure(height: int = 560) -> go.Figure:
-    """Leeres Impect-Spielfeld als Plotly-Grafik."""
+def pitch_figure() -> go.Figure:
+    """Leeres Impect-Spielfeld als Plotly-Grafik (Titel und Höhe danach mit apply_layout)."""
     r = DIM.circle_diameter / 2
     shapes = [
         # Aussenlinien und Mittellinie
@@ -70,11 +70,6 @@ def pitch_figure(height: int = 560) -> go.Figure:
     fig = go.Figure()
     fig.update_layout(
         shapes=shapes,
-        height=height,
-        plot_bgcolor=SURFACE,
-        paper_bgcolor=SURFACE,
-        font=dict(family=FONT, color=INK),
-        margin=dict(l=10, r=10, t=90, b=10),
         # Gleicher Massstab in x und y, Achsen ausblenden. constrain="domain": bei anderer Fenstergrösse
         # wird die Zeichenfläche angepasst, nicht der Ausschnitt (sonst wird das Feld winzig)
         # Links und rechts etwas mehr Platz für die Beschriftung der Tore

@@ -20,6 +20,10 @@ Grundlage sind die Spielfeldbereiche von Impect (`OWN_BOX` und `FIRST_THIRD` = Z
 Die Breite des Feldes, immer aus Sicht des Teams mit Ball. **Mitte** ist der Streifen bis 9.15 m neben der
 Mittelachse, das entspricht der Impect-Bahn `CENTER`. Halbraum und Flügel zählen zusammen als **links** bzw. **rechts**.
 
+In den Grafiken „Raus aus Zone 1“ und „Von Zone 2 in Zone 3“ zählt die Seite, auf der der Versuch startet.
+Die Pfeildicke zeigt den Anteil der Versuche über diese Seite. **klappen** heisst: der Versuch kommt an.
+**danach in Zone 3** heisst: der Ballbesitz erreicht später noch Zone 3.
+
 ## Ballbesitz
 
 Eine Folge von Aktionen, in der ein Team ohne Unterbruch den Ball hat. Impect nummeriert die Ballbesitze
@@ -95,6 +99,13 @@ Zone in dieselbe Richtung.
 „Klar“ heisst: Auch der ungünstigste Wert im Unsicherheitsbereich liegt noch über bzw. unter der Gruppe.
 Es werden bis zu 27 Passarten geprüft. Darum kann etwa ein grüner oder roter Befund reiner Zufall sein:
 Befunde im Video prüfen.
+
+## Passrichtung
+
+Der Winkel eines Passes: 0 Grad = vorwärts, 90 = links, 180 = rückwärts, 270 = rechts (aus Sicht des Teams mit Ball).
+Die **mittlere Richtung** ist der Durchschnitt aller Winkel (Vektormittel). Die **Konzentration R** sagt, wie
+einheitlich die Pässe sind: 1 = alle in dieselbe Richtung, 0 = gleichmässig in alle Richtungen. Bei kleinem R sagt
+die mittlere Richtung wenig aus.
 
 ## Unsicherheitsbereich
 
