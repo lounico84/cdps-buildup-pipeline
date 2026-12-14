@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from src.config import PITCH_X_MIN, SIDE_CENTERS, SIDE_EDGE, ZONE_EDGES
+from src.config import PITCH_X_MIN, PITCH_Y_MAX, SIDE_CENTERS, SIDE_EDGE, ZONE_EDGES
 from src.helpers import opponent_name, percent_text
 from src.metrics.buildup import PHASE_LABELS
 from src.visualization.spielfeld import (
@@ -14,6 +14,9 @@ from src.visualization.spielfeld import (
 from src.visualization.style import (
     BLUE, GREENS, INK, INK_SECONDARY, MUTED, OPPONENT, ORANGES, SURFACE, title_layout,
 )
+
+# Breite der Streifen für den Untertitel der Heatmaps (die Mitte ist schmaler als die Seiten)
+STRIPE_WIDTHS = f"Seiten je {PITCH_Y_MAX - SIDE_EDGE:.0f} m, Mitte {2 * SIDE_EDGE:.0f} m breit"
 
 
 def field_heatmap(actions: pd.DataFrame, colorscale: list, opacity: float, what: str) -> go.Figure:
@@ -51,7 +54,8 @@ def plot_activity_heatmap(events: pd.DataFrame, squad: str, opacity: float = 0.8
     what = "Pässe" if passes_only else "Ballaktionen"
     fig = field_heatmap(own, GREENS, opacity, what)
     add_teams(fig, squad, opponent_name(events, squad))
-    fig.update_layout(title=title_layout("Wo spielen wir?", f"{squad} | {len(own)} {what} | Anteil pro Feld | Spielrichtung →"))
+    info = f"{squad} | {len(own)} {what} | Anteil pro Feld<br>{STRIPE_WIDTHS} | Spielrichtung →"
+    fig.update_layout(title=title_layout("Wo spielen wir?", info))
     return fig
 
 
@@ -63,7 +67,7 @@ def plot_pressure_heatmap(events: pd.DataFrame, squad: str) -> go.Figure:
     add_teams(fig, squad, opponent_name(events, squad))
     fig.update_layout(title=title_layout(
         "Wo setzt uns der Gegner unter Druck?",
-        f"{squad} | {len(pressured)} eigene Aktionen unter Druck | Anteil pro Feld | Spielrichtung →"))
+        f"{squad} | {len(pressured)} eigene Aktionen unter Druck | Anteil pro Feld<br>{STRIPE_WIDTHS} | Spielrichtung →"))
     if pressured.empty:
         return fig
 

@@ -6,7 +6,7 @@ import pytest
 from src.config import HIGH_PRESS_METRES, MIN_PASSES
 from src.helpers import direction_text, percent_text
 from src.metrics.insights import high_press_sentence
-from src.metrics.scenes import LOSS, ZONE3, scene_list
+from src.metrics.scenes import DANGER, LOSS_ZONE1, SCENE_TYPES, ZONE3_SHOT, scene_list
 from src.metrics.season import THEM, US, season_table, team_rates
 
 MATCHES = pd.DataFrame({"Spiel": [1, 2], "Datum": ["2026-08-01", "2026-08-08"], "Gegner": ["Team B", "Team C"],
@@ -18,7 +18,7 @@ def sequence(**values) -> dict:
     base = dict(matchId=1, sequenceIndex=1, squadName="Team A", startZone=1, reachedZone2=False, reachedZone3=False,
                 startType="Abstoss", startPeriod=1, startMinute=10, endPeriod=1, endMinute=11, lastPlayer="Spieler",
                 lastAction="PASS", lastZone=1, lastPressure=0.0, lastUnderPressure=False, hasShot=False,
-                endsWithLoss=False)
+                endsWithLoss=False, dangerousLoss=False)
     return {**base, **values}
 
 
@@ -46,17 +46,25 @@ def test_season_table_one_row_per_match():
 
 
 def test_scene_list_types_and_order():
-    """Ballverlust unter Druck (Minute am Ende) und Zone 1 bis Zone 3 (Minute am Start), sortiert nach Minute."""
+    """Gefährlicher Ballverlust (Minute am Ende) und Zone 1 bis Zone 3 mit Abschluss (Minute am Start)."""
     sequences = pd.DataFrame([
-        sequence(endsWithLoss=True, lastUnderPressure=True, lastZone=2, endMinute=30),
-        sequence(sequenceIndex=2, reachedZone2=True, reachedZone3=True, startMinute=20, lastZone=3),
-        # Kein Druck: keine Szene
-        sequence(sequenceIndex=3, endsWithLoss=True, endMinute=5),
+        sequence(endsWithLoss=True, dangerousLoss=True, lastUnderPressure=True, lastZone=2, endMinute=30),
+        sequence(sequenceIndex=2, reachedZone2=True, reachedZone3=True, hasShot=True, startMinute=20, lastZone=3),
+        # Zone 3 ohne Abschluss: keine Szene
+        sequence(sequenceIndex=3, reachedZone2=True, reachedZone3=True, startMinute=25, lastZone=3),
+        # Ballverlust unter Druck in Zone 1, nicht gefährlich: nur wenn diese Art gewählt ist
+        sequence(sequenceIndex=4, endsWithLoss=True, lastUnderPressure=True, endMinute=40),
     ])
-    scenes = scene_list(sequences, MATCHES, "Team A")
-    assert scenes.Szene.tolist() == [ZONE3, LOSS]
+    scenes = scene_list(sequences, MATCHES, "Team A", [DANGER, ZONE3_SHOT])
+    assert scenes.Szene.tolist() == [ZONE3_SHOT, DANGER]
     assert scenes.Minute.tolist() == [20, 30]
-    assert scenes.Aktion.tolist() == ["Pass", "Pass"]
+    assert scene_list(sequences, MATCHES, "Team A", [LOSS_ZONE1]).Minute.tolist() == [40]
+
+
+def test_scene_counted_once():
+    """Ein gefährlicher Ballverlust in Zone 1 unter Druck erscheint nur einmal, als gefährlicher Ballverlust."""
+    sequences = pd.DataFrame([sequence(endsWithLoss=True, dangerousLoss=True, lastUnderPressure=True)])
+    assert scene_list(sequences, MATCHES, "Team A", SCENE_TYPES).Szene.tolist() == [DANGER]
 
 
 def test_high_press_sentence_needs_enough_data():

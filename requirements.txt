@@ -1,11 +1,21 @@
-# Mindestversionen, mit denen das Projekt getestet ist
+# Untergrenze = erste Version mit allem, was das Projekt braucht (Python 3.11 oder neuer)
+
+# Impect-Klasse (from impectPy import Impect) gibt es ab 2.4. Getestet mit 2.9, ab welcher Version es
+# impectPy.helpers.ForbiddenError gibt, ist nicht dokumentiert
 impectPy>=2.9
-mplsoccer>=1.8
-numpy>=2.5
-pandas>=3.1
-plotly>=7.2
-pyarrow>=26.0
-python-dotenv>=1.2
-# width="stretch" in st.plotly_chart und st.dataframe braucht eine neue Streamlit-Version
-streamlit>=1.67
-pytest>=9.2
+# Spielfeld-Masse für Impect (Pitch(pitch_type="impect")) ab 1.1.11
+mplsoccer>=1.1.11
+# Mindestversion von pandas 3.0
+numpy>=1.26
+# pandas 3.0 (braucht Python 3.11)
+pandas>=3.0
+# Abgerundete Balken (marker.cornerradius) ab 5.19
+plotly>=5.19
+# Parquet-Dateien lesen und schreiben, Mindestversion von pandas 3.0
+pyarrow>=13.0
+# .env mit den Impect-Zugangsdaten lesen (load_dotenv)
+python-dotenv>=1.0
+# width="stretch" bei st.dataframe ab 1.49 und bei st.plotly_chart ab 1.51
+streamlit>=1.51
+# Automatische Tests
+pytest>=8.0

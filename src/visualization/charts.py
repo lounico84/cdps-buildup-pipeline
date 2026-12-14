@@ -174,12 +174,14 @@ def plot_angle_rose(rose: pd.DataFrame, squad: str) -> go.Figure:
         text=hover, hovertemplate="%{text}<extra></extra>",
     ))
 
+    # Titel und Untertitel zuerst als Text zusammensetzen
     total = int(rose["Pässe"].sum())
+    info = (f"{squad} | {total} Pässe<br>Länge = Anzahl Pässe | dunkler = mehr angekommen<br>"
+            "Wie auf dem Spielfeld: vorwärts = nach rechts (Spielrichtung →)")
+    title = "<b>In welche Richtung spielen wir?</b><br>" + subtitle(info)
     fig.update_layout(
         height=500, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK), margin=dict(l=80, r=80, t=160, b=90),
-        title=dict(text=f"<b>In welche Richtung spielen wir?</b><br>"
-                        f"{subtitle(f'{squad} | {total} Pässe<br>Länge = Anzahl Pässe | dunkler = mehr angekommen<br>'
-                                    'Wie auf dem Spielfeld: vorwärts = nach rechts (Spielrichtung →)')}",
+        title=dict(text=title,
                    # Titel ganz oben verankern, damit die Untertitel nicht ins Diagramm rutschen
                    x=0.01, xanchor="left", y=0.96, yanchor="top", font=dict(size=18)),
         polar=dict(

@@ -5,7 +5,7 @@ Projekt im Modul **Datapipelines im Sport** (Data Science & AI, 2. Semester).
 Eine Pipeline für Impect-Eventdaten und ein Dashboard für den Trainer der FC St. Gallen U21
 (1. Liga Classic, Gruppe 3, Saison 26/27).
 
-**Leitfrage:** Wie kommen wir mit dem Ball von Zone 1 in Zone 2 und Zone 3?
+**Leitfrage:** Wie kommen wir mit dem Ball von Zone 1 in Zone 3, und wann entsteht dabei Druck durch den Gegner?
 
 - **Spielaufbau:** Wie viele Ballbesitze ab Zone 1 erreichen Zone 2 und Zone 3, über welche Seite, mit welchen Pässen?
 - **Gegnerdruck:** Auf welcher Höhe setzt uns der Gegner unter Druck, und was heisst das für den Aufbau?
@@ -37,7 +37,7 @@ Die Pipeline schreibt pro Mannschaft vier Dateien nach `data/processed/<Mannscha
 | Gegnerdruck | Trainer | Wo wir unter Druck kommen, Druckhöhe pro Gegner, Vergleich hohes Pressing |
 | Spielaufbau | Trainer | Start des Ballbesitzes, Offensiv und Transition, Seiten, Heatmap |
 | Pässe | Trainer | Passpfeile, Passströme, Erfolg nach Druck und Länge, Ampel |
-| Szenen | Trainer, Video | Ballverluste unter Druck und Wege bis Zone 3 mit Minute, als CSV |
+| Szenen | Trainer, Video | Gefährliche Ballverluste und Wege von Zone 1 bis zum Abschluss mit Minute, als CSV |
 | Für Analysten | Analyst | Kontrollierter Aufbau, Ampel-Raster, Passrichtungen, Glossar, Definitionen |
 
 Begriffe: [docs/glossar.md](docs/glossar.md). Offene Definitionen und Ziele: [docs/abstimmung.md](docs/abstimmung.md).
@@ -93,7 +93,6 @@ dashboard/          Streamlit-Dashboard (app.py)
 scripts/            Einzelne Schritte anschauen (fragen nach Spiel und Team)
 tests/              Automatische Tests (python -m pytest)
 docs/               Glossar, Abstimmung mit dem Verein, Bilder
-notebooks/          Explorative Analysen
 ```
 
 Alle Werte, die eine Aussage verändern (Zonen, Druckschwelle, Ziele, Mindestanzahl), stehen in `src/config.py`.

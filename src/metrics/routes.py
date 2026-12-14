@@ -57,7 +57,7 @@ def route_table(
 
 
 def exit_by_action(sequences: pd.DataFrame, by_phase: bool = False) -> pd.DataFrame:
-    """Wie versucht ein Team aus Zone 1 rauszukommen? (kurzer / mittlerer Pass, langer Ball, Dribbling)"""
+    """Wie versucht ein Team aus Zone 1 rauszukommen? (kurzer / mittlerer Pass, hoher / langer Ball, Dribbling)"""
     zone1 = sequences[sequences.startZone == 1]
     return route_table(zone1, "exitCategory", "Aktion", "Kein Versuch nach vorne", "exitSuccess", by_phase, "exitDirectToZone3")
 

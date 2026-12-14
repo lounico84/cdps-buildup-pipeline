@@ -64,8 +64,11 @@ PRESSURE_LABELS = ["kein (0)", "wenig (10-20)", "mittel (30-50)", "hoch (60+)"]
 SHORT_PASS_MAX = 15
 LONG_PASS_MIN = 30
 
-# Pässe, die unabhängig von der Länge als langer oder hoher Ball zählen
-LONG_PASS_ACTIONS = ["CHIPPED_PASS", "DIAGONAL_PASS", "SHORT_AERIAL_PASS", "HIGH_CROSS"]
+# Diese Impect-Passarten heissen unter LONG_PASS_MIN "Hoher Ball" (ab LONG_PASS_MIN sind sie ein langer Ball)
+HIGH_PASS_ACTIONS = ["CHIPPED_PASS", "DIAGONAL_PASS", "SHORT_AERIAL_PASS", "HIGH_CROSS"]
+
+# Arten von Aktionen nach vorne, in dieser Reihenfolge in Tabellen
+ACTION_CATEGORIES = ["Kurzer Pass", "Mittlerer Pass", "Hoher Ball", "Langer Ball", "Dribbling"]
 
 # Standards, die wie ein Pass nach Länge eingeteilt werden und als Versuch aus Zone 1 zählen
 # (z. B. ein langer Abstoss direkt in Zone 2). Ecken starten nie in Zone 1
@@ -85,24 +88,31 @@ CENTER_TOLERANCE_M = 2
 
 # ---------- Ballbesitz: Start und Ende ----------
 
-# Wie beginnt ein Ballbesitz? Erste eigene Aktion (Impect actionType) und Name im Dashboard.
-# Alle anderen Aktionen (z. B. Dribbling, Pass, Ballannahme) zählen als START_TYPE_OTHER
+# Namen der Starttypen im Dashboard
+START_TYPE_KEEPER = "Torhüter (aus der Hand)"
+START_TYPE_REGAIN = "Nach Ballgewinn"
+START_TYPE_OTHER = "Aus dem Spiel"
+
+# Wie beginnt ein Ballbesitz? 1. Erste eigene Aktion (Impect actionType):
 START_TYPES = {
     "GOAL_KICK": "Abstoss",
     "THROW_IN": "Einwurf",
     "FREE_KICK": "Freistoss / Ecke",
     "CORNER": "Freistoss / Ecke",
-    "LOOSE_BALL_REGAIN": "Nach Ballgewinn",
-    "INTERCEPTION": "Nach Ballgewinn",
-    "GROUND_DUEL": "Nach Ballgewinn",
-    "GK_CATCH": "Nach Ballgewinn",
-    "CLEARANCE": "Nach Ballgewinn",
-    "BLOCK": "Nach Ballgewinn",
+    "GK_CATCH": START_TYPE_KEEPER,
+    "LOOSE_BALL_REGAIN": START_TYPE_REGAIN,
+    "INTERCEPTION": START_TYPE_REGAIN,
+    "GROUND_DUEL": START_TYPE_REGAIN,
+    "CLEARANCE": START_TYPE_REGAIN,
+    "BLOCK": START_TYPE_REGAIN,
 }
-START_TYPE_OTHER = "Aus dem Spiel"
+# 2. Sonst das Event direkt davor: Fängt dort unser Torhüter den Ball, ist es START_TYPE_KEEPER
+# (der Fang gehört bei Impect zum Ballbesitz des Gegners). Hatte dort der Gegner den Ball, ist es START_TYPE_REGAIN.
+# Alles andere (z. B. neuer Ballbesitz nach eigenem Ballbesitz, Anstoss) ist START_TYPE_OTHER
+KEEPER_CATCH = "GK_CATCH"
 
 # Reihenfolge der Starttypen für Filter und Grafiken
-START_TYPE_ORDER = ["Abstoss", "Einwurf", "Freistoss / Ecke", "Nach Ballgewinn", START_TYPE_OTHER]
+START_TYPE_ORDER = ["Abstoss", START_TYPE_KEEPER, "Einwurf", "Freistoss / Ecke", START_TYPE_REGAIN, START_TYPE_OTHER]
 
 # Ein Ballbesitz endet mit Ballverlust, wenn danach (gleiche Halbzeit) der Gegner den Ball hat.
 # Ausnahme: Der Ballbesitz hatte einen Abschluss (diese Aktionen)
@@ -110,6 +120,13 @@ SHOT_ACTIONS = ["SHOT", "GOAL"]
 
 # Folge-Events, die keine eigene Aktion sind: Für die letzte Aktion zählt die Aktion davor (z. B. der Pass ins Aus)
 FOLLOW_UP_EVENTS = ["OUT", "OFFSIDE"]
+
+
+# ---------- Szenen (VORSCHLAG) ----------
+
+# Gefährliche Ballverluste in der Szenenliste: nur in diesen Zonen und unter Druck (FC St. Gallen U21: etwa 13 pro
+# Spiel, nur Zone 1: etwa 6)
+SCENE_LOSS_ZONES = [1, 2]
 
 
 # ---------- Statistik ----------

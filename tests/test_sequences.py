@@ -50,6 +50,41 @@ def test_start_type(first_action, start_type):
     assert build_sequences(events).iloc[0].startType == start_type
 
 
+TEAM_B = {"squadId": 2, "squadName": "Team B", "attackingSquadId": 2, "attackingSquadName": "Team B"}
+
+
+@pytest.mark.parametrize("event_before, start_type", [
+    # Unser Torhüter fängt den Ball, der Fang gehört noch zum Ballbesitz von Team B
+    ({"actionType": "GK_CATCH", "attackingSquadId": 2, "attackingSquadName": "Team B"}, "Torhüter (aus der Hand)"),
+    # Fehlpass von Team B
+    ({"result": "FAIL", **TEAM_B}, "Nach Ballgewinn"),
+    # Eigener Ballbesitz davor (Impect beginnt einen neuen Ballbesitz)
+    ({}, "Aus dem Spiel"),
+])
+def test_start_type_from_event_before(event_before, start_type):
+    """Ist die erste eigene Aktion kein Standard und kein Ballgewinn, zählt das Event direkt davor."""
+    events = prepare_events(make_events(event_before, {"sequenceIndex": 2, "actionType": "DRIBBLE"}))
+    sequences = build_sequences(events)
+    second = sequences[sequences.sequenceIndex == 2].iloc[0]
+    assert second.startType == start_type
+
+
+def test_dangerous_ball_loss():
+    """Gefährlich ist ein Ballverlust, wenn der Gegner danach bis Zone 3 kommt oder abschliesst."""
+    events = prepare_events(make_events(
+        # Team A verliert den Ball zweimal
+        {}, {"result": "FAIL"},
+        # Team B kommt beim ersten Mal nur bis Zone 2 (eigenes Drittel bis Mittelfeld)
+        {"sequenceIndex": 2, "endPitchPosition": "MIDDLE_THIRD", "endAdjCoordinatesX": 0.0, **TEAM_B},
+        {"sequenceIndex": 3}, {"sequenceIndex": 3, "result": "FAIL"},
+        # Beim zweiten Mal schliesst Team B ab
+        {"sequenceIndex": 4, "actionType": "SHOT", "result": "FAIL", **TEAM_B},
+    ))
+    team_a = build_sequences(events).query("squadName == 'Team A'")
+    assert team_a.endsWithLoss.tolist() == [True, True]
+    assert team_a.dangerousLoss.tolist() == [False, True]
+
+
 def test_scene_columns_and_ball_loss():
     """Ende des Ballbesitzes: letzter Spieler, Zone, Druck, Minute und Ballverlust (Gegner hat danach den Ball)."""
     team_b = {"squadId": 2, "squadName": "Team B", "attackingSquadId": 2, "attackingSquadName": "Team B"}

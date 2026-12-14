@@ -1,8 +1,8 @@
-"""Szenen zum Anschauen im Video: Ballverluste unter Druck und Ballbesitze von Zone 1 bis Zone 3."""
+"""Szenen zum Anschauen im Video: gefährliche Ballverluste und Wege von Zone 1 bis zum Abschluss."""
 
 import pandas as pd
 
-from src.config import START_TYPE_ORDER
+from src.config import SCENE_LOSS_ZONES, START_TYPE_ORDER
 
 # Impect-Aktionen in Wörtern für die Tabelle
 ACTION_NAMES = {
@@ -25,10 +25,15 @@ ACTION_NAMES = {
     "GK_SAVE": "Torhüter-Parade",
 }
 
-# Arten von Szenen (Filter im Dashboard)
-LOSS = "Ballverlust unter Druck"
-ZONE3 = "Von Zone 1 bis Zone 3"
-SCENE_TYPES = [LOSS, ZONE3]
+# Arten von Szenen (Filter im Dashboard), die ersten zwei sind vorgewählt
+DANGER = "Gefährlicher Ballverlust"
+ZONE3_SHOT = "Von Zone 1 bis Zone 3 mit Abschluss"
+LOSS_ZONE1 = "Ballverlust unter Druck in Zone 1"
+SCENE_TYPES = [DANGER, ZONE3_SHOT, LOSS_ZONE1]
+DEFAULT_SCENES = [DANGER, ZONE3_SHOT]
+
+COLUMNS = ["Szene", "Spiel", "Halbzeit", "Minute", "Start des Ballbesitzes", "Spieler", "Aktion", "Zone", "Druck",
+           "Ergebnis"]
 
 
 def pressured_losses(sequences: pd.DataFrame, zones: tuple[int, ...] = (1,)) -> pd.Series:
@@ -42,24 +47,35 @@ def match_labels(matches: pd.DataFrame) -> dict[int, str]:
             for row in matches.sort_values("Datum").itertuples()}
 
 
-def scene_list(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str) -> pd.DataFrame:
-    """Eine Zeile pro Szene, sortiert nach Spiel und Minute.
+def scenes_of_type(own: pd.DataFrame, scene: str) -> pd.DataFrame:
+    """Ballbesitze einer Art von Szene, mit Halbzeit, Minute und Ergebnis.
 
-    Ballverlust: in Zone 1 oder 2 unter Druck, Minute = Ende des Ballbesitzes.
-    Von Zone 1 bis Zone 3: Ballbesitz startet in Zone 1 und erreicht Zone 3, Minute = Start des Ballbesitzes.
+    Ballverluste: Minute = Ende des Ballbesitzes. Zone 1 bis Zone 3: Minute = Start des Ballbesitzes.
     """
+    if scene == DANGER:
+        rows = own[own.dangerousLoss & pressured_losses(own, tuple(SCENE_LOSS_ZONES))]
+    elif scene == LOSS_ZONE1:
+        rows = own[pressured_losses(own, (1,))]
+    else:
+        rows = own[(own.startZone == 1) & own.reachedZone3 & own.hasShot]
+
+    if scene == ZONE3_SHOT:
+        return rows.assign(Szene=scene, Halbzeit=rows.startPeriod, Minute=rows.startMinute, Ergebnis="Abschluss")
+    return rows.assign(Szene=scene, Halbzeit=rows.endPeriod, Minute=rows.endMinute, Ergebnis="Ballverlust")
+
+
+def scene_list(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str, types: list[str]) -> pd.DataFrame:
+    """Eine Zeile pro Szene, sortiert nach Spiel und Minute. Passt ein Ballbesitz zu mehreren gewählten Arten,
+    zählt die erste in SCENE_TYPES (z. B. gefährlicher Ballverlust vor Ballverlust in Zone 1)."""
     own = sequences[sequences.squadName == squad]
 
-    # Die zwei Arten von Szenen mit ihrer Minute und Halbzeit
-    losses = own[pressured_losses(own, (1, 2))].assign(Szene=LOSS, Halbzeit=lambda d: d.endPeriod,
-                                                          Minute=lambda d: d.endMinute, Ergebnis="Ballverlust")
-    zone3 = own[(own.startZone == 1) & own.reachedZone3].assign(
-        Szene=ZONE3, Halbzeit=lambda d: d.startPeriod, Minute=lambda d: d.startMinute,
-        Ergebnis=lambda d: d.hasShot.map({True: "Zone 3 mit Abschluss", False: "Zone 3 erreicht"}))
-    scenes = pd.concat([losses, zone3])
+    # Gewählte Arten der Reihe nach, jeder Ballbesitz nur einmal
+    chosen = [scenes_of_type(own, scene) for scene in SCENE_TYPES if scene in types]
+    if not chosen:
+        return pd.DataFrame(columns=COLUMNS)
+    scenes = pd.concat(chosen).drop_duplicates(["matchId", "sequenceIndex"])
     if scenes.empty:
-        return pd.DataFrame(columns=["Szene", "Spiel", "Halbzeit", "Minute", "Start des Ballbesitzes", "Spieler",
-                                     "Aktion", "Zone", "Druck", "Ergebnis"])
+        return pd.DataFrame(columns=COLUMNS)
 
     # Spalten in Wörtern, Sortierung nach Spiel (Datum) und Zeit
     labels = match_labels(matches)
@@ -74,5 +90,4 @@ def scene_list(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str) -> pd
         order=scenes.matchId.map(order),
     )
     scenes = scenes.sort_values(["order", "Halbzeit", "Minute"])
-    return scenes[["Szene", "Spiel", "Halbzeit", "Minute", "Start des Ballbesitzes", "Spieler", "Aktion", "Zone",
-                   "Druck", "Ergebnis"]].reset_index(drop=True)
+    return scenes[COLUMNS].reset_index(drop=True)

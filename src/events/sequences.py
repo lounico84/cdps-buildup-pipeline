@@ -1,6 +1,8 @@
 import pandas as pd
 
-from src.config import FOLLOW_UP_EVENTS, SHOT_ACTIONS, START_TYPE_OTHER, START_TYPES
+from src.config import (
+    FOLLOW_UP_EVENTS, KEEPER_CATCH, SHOT_ACTIONS, START_TYPE_KEEPER, START_TYPE_OTHER, START_TYPE_REGAIN, START_TYPES,
+)
 from src.helpers import minute
 
 
@@ -8,6 +10,22 @@ def first_action(own: pd.DataFrame, mask: pd.Series) -> pd.Series | None:
     """Erste Aktion, auf die die Bedingung zutrifft (oder None)."""
     hits = own[mask]
     return hits.iloc[0] if not hits.empty else None
+
+
+def start_type(first: pd.Series) -> str:
+    """Wie beginnt der Ballbesitz? Erste eigene Aktion, sonst das Event direkt davor (siehe config.START_TYPES)."""
+    # Standard oder Ballgewinn als erste eigene Aktion
+    if first.actionType in START_TYPES:
+        return START_TYPES[first.actionType]
+
+    # Davor hat unser Torhüter den Ball gefangen
+    if first.previousAction == KEEPER_CATCH and first.previousSquad == first.attackingSquadName:
+        return START_TYPE_KEEPER
+
+    # Davor hatte der Gegner den Ball
+    if pd.notna(first.previousAttacker) and first.previousAttacker != first.attackingSquadName:
+        return START_TYPE_REGAIN
+    return START_TYPE_OTHER
 
 
 def summarise_sequence(own: pd.DataFrame) -> dict:
@@ -49,8 +67,8 @@ def summarise_sequence(own: pd.DataFrame) -> dict:
     return {
         "squadName": first.attackingSquadName,
         "phase": main_phase,
-        # Wie beginnt der Ballbesitz? (Abstoss, Einwurf, Freistoss / Ecke, Nach Ballgewinn, Aus dem Spiel)
-        "startType": START_TYPES.get(first.actionType, START_TYPE_OTHER),
+        # Wie beginnt der Ballbesitz? (Abstoss, Torhüter, Einwurf, Freistoss / Ecke, Nach Ballgewinn, Aus dem Spiel)
+        "startType": start_type(first),
         # Wann? Halbzeit und Spielminute am Anfang und am Ende
         "startPeriod": first.periodId,
         "startMinute": minute(first.gameTimeInSec),
@@ -94,14 +112,26 @@ def summarise_sequence(own: pd.DataFrame) -> dict:
 
 def add_ball_loss(sequences: pd.DataFrame) -> pd.DataFrame:
     """Endet der Ballbesitz mit Ballverlust? Ja, wenn der nächste Ballbesitz (gleiche Halbzeit) dem Gegner gehört
-    und es keinen Abschluss gab."""
-    next_team = sequences.groupby(["matchId", "startPeriod"]).squadName.shift(-1)
+    und es keinen Abschluss gab. Gefährlich, wenn dieser Ballbesitz des Gegners Zone 3 erreicht oder abschliesst."""
+    following = sequences.groupby(["matchId", "startPeriod"])
+    next_team = following.squadName.shift(-1)
     sequences["endsWithLoss"] = next_team.notna() & (next_team != sequences.squadName) & ~sequences.hasShot
+
+    # Gefährlich: Der Gegner kommt danach bis Zone 3 oder schliesst ab
+    next_zone3 = following.reachedZone3.shift(-1, fill_value=False).astype(bool)
+    next_shot = following.hasShot.shift(-1, fill_value=False).astype(bool)
+    sequences["dangerousLoss"] = sequences.endsWithLoss & (next_zone3 | next_shot)
     return sequences
 
 
 def build_sequences(events: pd.DataFrame) -> pd.DataFrame:
     """Eine Zeile pro Ballbesitz. Erwartet Events mit add_zone_features() und add_action_features()."""
+    # Event direkt davor (gleiches Spiel): Aktion, Team und wer den Ball hatte (für den Start des Ballbesitzes)
+    events = events.sort_values(["matchId", "eventNumber"])
+    before = events.groupby("matchId")
+    events = events.assign(previousAction=before.actionType.shift(1), previousSquad=before.squadName.shift(1),
+                           previousAttacker=before.attackingSquadName.shift(1))
+
     # Nur Aktionen des Teams mit Ball, die eine Position haben
     own = events[events.inPossession & events.startZone.notna()]
 

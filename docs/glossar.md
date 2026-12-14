@@ -25,11 +25,28 @@ Mittelachse, das entspricht der Impect-Bahn `CENTER`. Halbraum und Flügel zähl
 Eine Folge von Aktionen, in der ein Team ohne Unterbruch den Ball hat. Impect nummeriert die Ballbesitze
 (`sequenceIndex`). Im Dashboard zählen meistens nur die **Ballbesitze ab Zone 1**: Die erste eigene Aktion liegt in Zone 1.
 
-**Start des Ballbesitzes**: Wie der Ballbesitz beginnt, aus der ersten eigenen Aktion:
-Abstoss, Einwurf, Freistoss / Ecke, Nach Ballgewinn (z. B. abgefangener Ball, gewonnener Zweikampf) oder Aus dem Spiel.
+**Start des Ballbesitzes**: Wie der Ballbesitz beginnt. Zuerst zählt die erste eigene Aktion: Abstoss, Einwurf,
+Freistoss / Ecke oder Nach Ballgewinn (z. B. abgefangener Ball, gewonnener Zweikampf). Sonst zählt das Event direkt davor:
+
+- **Torhüter (aus der Hand)**: Unser Torhüter hat den Ball gefangen. Impect zählt den Fang noch zum Ballbesitz des
+  Gegners, darum braucht es das Event davor.
+- **Nach Ballgewinn**: Davor hatte der Gegner den Ball (z. B. misslungener Pass oder Schuss des Gegners).
+- **Aus dem Spiel**: alles andere, z. B. ein neuer Ballbesitz direkt nach einem eigenen oder der Anstoss.
 
 **Ballverlust**: Nach dem Ballbesitz hat in derselben Halbzeit der Gegner den Ball, und es gab keinen Abschluss.
 Dazu zählen auch ein Ball ins Aus und ein eigenes Foul.
+
+**Gefährlicher Ballverlust**: Ein Ballverlust, nach dem der Gegner in seinem Ballbesitz bis Zone 3 kommt oder
+abschliesst. In der Szenenliste nur in Zone 1 oder 2 und unter Druck.
+
+## Passlänge
+
+- **Kurzer Pass**: unter 15 m
+- **Mittlerer Pass**: 15 bis unter 30 m
+- **Hoher Ball**: Impect meldet einen hohen, gechippten oder diagonalen Ball, der kürzer als 30 m ist
+- **Langer Ball**: ab 30 m, egal welche Passart
+
+Abstoss, Freistoss und Einwurf werden wie ein Pass nach Länge eingeteilt.
 
 ## Unter Druck
 

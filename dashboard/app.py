@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.config import (
     DATA_PROCESSED, DEFAULT_TEAM, HIGH_PRESS_METRES, LENGTH_BINS, LENGTH_LABELS, MIN_MATCHES, MIN_PASSES,
     POSSESSION_MIN_PASSES, POSSESSION_MIN_SECONDS, PRESSURE_BINS, PRESSURE_LABELS, PRESSURE_THRESHOLD, ROOT,
-    START_TYPE_ORDER,
+    SCENE_LOSS_ZONES, START_TYPE_ORDER,
 )
 from src.definitions import definitions_table
 from src.events.possession import add_control, control_stats
@@ -31,7 +31,7 @@ from src.metrics.passes import (
     add_receiver_next_pass, angle_rose, light_sentences, mean_direction, pass_light, success_by,
 )
 from src.metrics.possession import compare_definitions, zone1_outcomes
-from src.metrics.scenes import SCENE_TYPES, scene_list
+from src.metrics.scenes import DEFAULT_SCENES, SCENE_TYPES, scene_list
 from src.metrics.season import THEM, US, pressure_by_match, season_table, start_type_table, team_rates
 from src.visualization.aufbau import (
     plot_activity_heatmap, plot_buildup_phase, plot_pressure_heatmap, plot_side_panel,
@@ -45,7 +45,7 @@ from src.visualization.paesse import own_passes, plot_pass_arrows, plot_pass_flo
 GLOSSARY = ROOT / "docs" / "glossar.md"
 
 # Spalten, die die aktuelle Pipeline schreibt: fehlen sie, sind die Daten veraltet
-SEQUENCE_COLUMNS = ["inZone2", "exitSide", "zone3EntrySide", "startType", "endsWithLoss", "lastZone"]
+SEQUENCE_COLUMNS = ["inZone2", "exitSide", "zone3EntrySide", "startType", "endsWithLoss", "dangerousLoss", "lastZone"]
 EVENT_COLUMNS = ["passOutcome", "receptionPressure", "passSuccess"]
 
 
@@ -361,21 +361,15 @@ def passes_tab(events: pd.DataFrame, squad: str, opponent: str, match_id: int | 
 # ---------- Tab 6: Szenen ----------
 
 def scenes_tab(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str) -> None:
-    """Szenen zum Anschauen im Video: Ballverluste unter Druck und Ballbesitze von Zone 1 bis Zone 3."""
-    scenes = scene_list(sequences, matches, squad)
+    """Szenen zum Anschauen im Video. Das Spiel kommt aus der Seitenleiste."""
+    # Filter: Art der Szene
+    types = st.multiselect("Szene", SCENE_TYPES, default=DEFAULT_SCENES)
+    chosen = scene_list(sequences, matches, squad, types)
 
-    # Filter: Art der Szene und Spiel
-    left, right = st.columns(2)
-    types = left.multiselect("Szene", SCENE_TYPES, default=SCENE_TYPES)
-    games = ["Alle Spiele"] + list(scenes.Spiel.unique())
-    game = right.selectbox("Spiel", games)
-    chosen = scenes[scenes.Szene.isin(types)]
-    if game != "Alle Spiele":
-        chosen = chosen[chosen.Spiel == game]
-
-    st.caption("Ballverlust unter Druck: in Zone 1 oder 2, Minute = Ende des Ballbesitzes. "
-               "Von Zone 1 bis Zone 3: Minute = Start des Ballbesitzes. Spieler, Aktion, Zone und Druck gehören zur "
-               "letzten Aktion des Ballbesitzes. Druck: 0 = kein Druck, 100 = maximaler Druck.")
+    zones = " oder ".join(str(zone) for zone in SCENE_LOSS_ZONES)
+    st.caption(f"Gefährlicher Ballverlust: in Zone {zones} unter Druck, danach kommt der Gegner bis Zone 3 oder "
+               "schliesst ab. Minute = Ende des Ballbesitzes, bei Zone 1 bis Zone 3 der Start. Spieler, Aktion, Zone "
+               "und Druck gehören zur letzten Aktion des Ballbesitzes (Druck 0 bis 100).")
     if chosen.empty:
         st.info("Keine Szenen für diese Auswahl.")
         return

@@ -14,12 +14,13 @@ Die Werte in Klammern beziehen sich auf die FC St. Gallen U21, Saison 26/27 (12 
 | 3 | Unter Druck | Ab Impect-Druck 30 (von 0 bis 100) | Ab welchem Druck spricht der Trainer von „unter Druck“? | `PRESSURE_THRESHOLD` |
 | 4 | Kontrollierter Aufbau | Nach Ankunft in einer Zone mindestens 2 aufeinanderfolgende angekommene Pässe, keine Mindestzeit | Wie viele Pässe oder Sekunden machen für den Verein „Kontrolle“ aus? (Saison: 22 % kontrollierter Aufbau ab Zone 1) | `POSSESSION_MIN_PASSES`, `POSSESSION_MIN_SECONDS` |
 | 5 | Hohes Pressing | Der Gegner setzt uns im Median näher als 52.5 m (Mittellinie) am eigenen Tor unter Druck | Ab wann gilt ein Gegner als hoch pressend? (Saison: 3 von 12 Gegnern) | `HIGH_PRESS_METRES` |
-| 6 | Ballverlust | Nach dem Ballbesitz hat der Gegner den Ball (gleiche Halbzeit), ohne dass wir abgeschlossen haben. Ball ins Aus und eigenes Foul zählen dazu | Sollen Bälle ins Aus und Fouls als Ballverlust zählen? | `SHOT_ACTIONS` |
-| 7 | Start des Ballbesitzes | Abstoss, Einwurf, Freistoss / Ecke, Nach Ballgewinn, Aus dem Spiel | Eine Torhüter-Parade (`GK_SAVE`) zählt zurzeit als „Aus dem Spiel“ (4 Ballbesitze). Soll sie zu „Nach Ballgewinn“? | `START_TYPES` |
-| 8 | Passlänge | Kurz unter 15 m, lang ab 30 m, hohe und diagonale Bälle immer lang | Passen die Grenzen zum Spielstil der U21? | `SHORT_PASS_MAX`, `LONG_PASS_MIN`, `LONG_PASS_ACTIONS` |
+| 6 | Ballverlust | Nach dem Ballbesitz hat der Gegner den Ball (gleiche Halbzeit), ohne dass wir abgeschlossen haben. Ball ins Aus und eigenes Foul zählen dazu. Gefährlich, wenn der Gegner danach bis Zone 3 kommt oder abschliesst | Sollen Bälle ins Aus und Fouls als Ballverlust zählen? Ist „bis Zone 3 oder Abschluss“ die richtige Grenze für gefährlich? | `SHOT_ACTIONS` |
+| 7 | Start des Ballbesitzes | Abstoss, Torhüter (aus der Hand), Einwurf, Freistoss / Ecke, Nach Ballgewinn, Aus dem Spiel. Ist die erste eigene Aktion kein Standard und kein Ballgewinn, zählt das Event davor (Fang unseres Torhüters oder Ball beim Gegner) | Soll der Torhüter mit dem Ball am Fuss (nach Rückpass) ein eigener Starttyp sein? Zurzeit „Aus dem Spiel“ bzw. „Nach Ballgewinn“. (Saison ab Zone 1: 88 Ballbesitze aus der Hand, nur noch 9 „Aus dem Spiel“) | `START_TYPES`, `KEEPER_CATCH` |
+| 8 | Passlänge | Kurz unter 15 m, lang ab 30 m, dazwischen mittel. Hohe, gechippte und diagonale Bälle unter 30 m heissen „Hoher Ball“ | Passen die Grenzen zum Spielstil der U21? (Saison: 362 hohe Bälle, Median 15 m, 656 lange Bälle, Median 41 m) | `SHORT_PASS_MAX`, `LONG_PASS_MIN`, `HIGH_PASS_ACTIONS` |
 | 9 | Standards im Aufbau | Abstoss, Freistoss und Einwurf zählen wie ein Pass als Versuch aus Zone 1 | Sollen Standards zum Spielaufbau zählen oder getrennt betrachtet werden? | `SET_PIECE_PASSES` |
 | 10 | Angekommen | Nur Impect `SUCCESS`, umkämpfte Bälle (`NEUTRAL`) zählen nicht | Ist ein umkämpfter Ball, den danach ein Mitspieler hat, für den Trainer angekommen? | `src/features/passes.py` |
 | 11 | Mindestanzahl | Unter 30 Pässen oder Ballbesitzen keine Aussage | Reicht 30, oder lieber strenger (z. B. 50)? | `MIN_PASSES` |
+| 12 | Szenenliste | Gefährliche Ballverluste in Zone 1 oder 2 unter Druck und Wege von Zone 1 bis Zone 3 mit Abschluss (Saison: etwa 16 Szenen pro Spiel) | Passt die Menge fürs Video? Nur Zone 1 ergäbe etwa 10 Szenen pro Spiel | `SCENE_LOSS_ZONES` |
 
 ## Ziele
 

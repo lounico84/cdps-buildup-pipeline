@@ -36,6 +36,15 @@ def test_pass_length_category(distance, category):
     assert events.actionCategory.iloc[0] == category
 
 
+@pytest.mark.parametrize("distance, category", [
+    (SHORT_PASS_MAX - 5, "Hoher Ball"), (LONG_PASS_MIN - 5, "Hoher Ball"), (LONG_PASS_MIN + 5, "Langer Ball"),
+])
+def test_high_pass_only_below_long_pass_min(distance, category):
+    """Ein gechippter Ball ist unter LONG_PASS_MIN ein hoher Ball, erst ab LONG_PASS_MIN ein langer Ball."""
+    events = prepare_events(make_events({"action": "CHIPPED_PASS", "passDistance": distance}))
+    assert events.actionCategory.iloc[0] == category
+
+
 def test_pass_outcome():
     """Ausgang aus Ergebnis, Empfänger und nächstem Event: Annahme mit und ohne Druck, Gegner, Aus, Block."""
     events = prepare_events(make_events(

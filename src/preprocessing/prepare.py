@@ -14,7 +14,7 @@ def prepare_events(raw: pd.DataFrame) -> pd.DataFrame:
     # Zone, Ballbesitz und Druck pro Event
     events = add_zone_features(events)
 
-    # Kurzer Pass / mittlerer Pass / langer Ball / Dribbling und Seite
+    # Kurzer Pass / mittlerer Pass / hoher Ball / langer Ball / Dribbling und Seite
     events = add_action_features(events)
 
     # Passrichtung, Erfolg und Ausgang der Pässe
