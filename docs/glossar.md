@@ -87,11 +87,13 @@ oder seltener ankommen.
 
 - 🟢 **grün**: kommt klar öfter an als die Gruppe
 - 🔴 **rot**: kommt klar seltener an
-- **gelb**: kein klarer Unterschied
-- **grau**: weniger als 30 Pässe, zu wenig für eine Aussage
+- **grau**: kein klarer Unterschied, oder weniger als 30 Pässe (zu wenig für eine Aussage)
+
+In der Grafik gibt es pro Zone einen Balken pro Passart. Der schwarze Strich zeigt die Gruppe: alle Pässe aus dieser
+Zone in dieselbe Richtung.
 
 „Klar“ heisst: Auch der ungünstigste Wert im Unsicherheitsbereich liegt noch über bzw. unter der Gruppe.
-Es werden bis zu 27 Kombinationen geprüft. Darum kann etwa ein grüner oder roter Befund reiner Zufall sein:
+Es werden bis zu 27 Passarten geprüft. Darum kann etwa ein grüner oder roter Befund reiner Zufall sein:
 Befunde im Video prüfen.
 
 ## Unsicherheitsbereich

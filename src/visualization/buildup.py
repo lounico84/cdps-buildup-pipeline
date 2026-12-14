@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 from src.config import PITCH_X_MIN, PITCH_Y_MAX, SIDE_CENTERS, SIDE_EDGE, ZONE_EDGES
 from src.helpers import opponent_name, percent_text
 from src.metrics.buildup import PHASE_LABELS
-from src.visualization.spielfeld import (
+from src.visualization.pitch import (
     DIM, X_EDGES, Y_EDGES, Y_NAMES, add_teams, add_zone_lines, pitch_figure, zone_of,
 )
 from src.visualization.style import (

@@ -33,7 +33,7 @@ Gewählt knapp über den Werten der Saison 26/27, damit sie erreichbar sind, abe
 | 3 | Kontrollierter Aufbau ab Zone 1 | mindestens 25 % | 22 % | `GOALS["controlled_buildup"]` |
 | 4 | Pässe unter Druck, die ankommen | mindestens 72 % | 69 % | `GOALS["success_under_pressure"]` |
 | 5 | Vorwärtspässe aus Zone 1, die ankommen | mindestens 70 % | 67 % | `GOALS["forward_success_zone1"]` |
-| 6 | Pässe in roten Kombinationen der Ampel | höchstens 15 % | 18 % | `GOALS["red_share_max"]` |
+| 6 | Pässe in roten Passarten der Ampel | höchstens 15 % | 18 % | `GOALS["red_share_max"]` |
 
 Fragen an den Verein:
 

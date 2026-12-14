@@ -14,7 +14,7 @@ from src.menu import choose, choose_local_match
 from src.metrics.passes import add_receiver_next_pass, angle_rose, success_by
 from src.preprocessing.prepare import prepare_events
 from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
-from src.visualization.paesse import own_passes
+from src.visualization.passes import own_passes
 
 pd.set_option("display.width", 200)
 

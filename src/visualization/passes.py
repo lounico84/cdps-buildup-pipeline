@@ -1,13 +1,14 @@
-"""Grafiken zu den Pässen: Passpfeile, Passströme und Ampel-Raster."""
+"""Grafiken zu den Pässen: Passpfeile, Passströme und Ampel als Balken pro Zone."""
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
 from src.helpers import direction_text, minute, percent_text
-from src.visualization.spielfeld import X_EDGES, Y_EDGES, Y_NAMES, add_teams, pitch_figure, zone_of
+from src.metrics.passes import CATEGORY_WORDS
+from src.visualization.pitch import X_EDGES, Y_EDGES, Y_NAMES, add_teams, pitch_figure, zone_of
 from src.visualization.style import (
-    FLOW_BLUES, FLOW_STEPS, FONT, INK, LIGHT_COLORS, LIGHT_SYMBOLS, OUTCOME_STYLE, SURFACE, title_layout,
+    FLOW_BLUES, FLOW_STEPS, FONT, GRID, INK, LIGHT_COLORS, OUTCOME_STYLE, SURFACE, title_layout,
 )
 
 
@@ -114,44 +115,50 @@ def plot_pass_flows(passes: pd.DataFrame, squad: str, opponent: str = "Gegner") 
     return fig
 
 
-def plot_pass_light(light: pd.DataFrame, squad: str) -> go.Figure:
-    """Ampel als Raster: Zeilen = Richtung und Kategorie, Spalten = Zone, Farbe = Ampel. Erwartet pass_light()."""
-    light = light.rename(columns={"Erfolg (%)": "erfolg", "Intervall (%)": "intervall", "Vergleich (%)": "vergleich"})
-    light = light.assign(row=light.Richtung + " | " + light.Kategorie)
+# Passarten von oben nach unten: Richtung, dann Kategorie
+LIGHT_ROWS = [(direction, category) for direction in ["vorwärts", "seitlich", "rückwärts"]
+              for category in ["zur Mitte", "nach aussen", "gleiche Breite"]]
+# Wort am Balken, damit die Bedeutung nicht nur an der Farbe hängt
+LIGHT_WORDS = {"grün": " | öfter", "rot": " | seltener", "gelb": "", "grau": " | zu wenige Pässe"}
 
-    # Feste Reihenfolge von oben nach unten: vorwärts, seitlich, rückwärts (Plotly zählt von unten)
-    order = [f"{d} | {c}" for d in ["vorwärts", "seitlich", "rückwärts"] for c in ["zur Mitte", "nach aussen", "gleiche Breite"]]
-    rows = [r for r in reversed(order) if r in set(light.row)]
-    columns = [f"Zone {z}" for z in sorted(light.Zone.unique())]
 
-    # Pro Feld ein farbiges Rechteck mit Erfolg und Anzahl
-    fig = go.Figure()
-    for item in light.itertuples():
-        x, y = columns.index(f"Zone {item.Zone}"), rows.index(item.row)
-        fig.add_shape(type="rect", x0=x - 0.46, x1=x + 0.46, y0=y - 0.42, y1=y + 0.42, line=dict(width=0),
-                      fillcolor=LIGHT_COLORS[item.Ampel])
-        dark = item.Ampel in ("grün", "rot")
-        fig.add_annotation(x=x, y=y, showarrow=False, font=dict(size=13, color="white" if dark else INK),
-                           text=f"{LIGHT_SYMBOLS[item.Ampel]} {item.erfolg:.0f} % (n={item.Pässe})")
+def plot_pass_light(light: pd.DataFrame, zone: int, squad: str) -> go.Figure:
+    """Ampel einer Zone als Balken: Anteil angekommen pro Passart.
 
-    # Tooltip mit Intervall und Vergleich
-    hover = [f"{r.row}, Zone {r.Zone}<br>{r.erfolg:.0f} % angekommen (Intervall {r.intervall} %)<br>"
-             f"Vergleich gleiche Zone und Richtung: {r.vergleich:.0f} %<br>Ampel: {r.Ampel}" for r in light.itertuples()]
-    fig.add_trace(go.Scatter(x=[columns.index(f"Zone {z}") for z in light.Zone], y=[rows.index(r) for r in light.row],
-                             mode="markers", marker=dict(size=60, opacity=0, symbol="square"), text=hover,
-                             hovertemplate="%{text}<extra></extra>", showlegend=False))
+    Strich = alle Pässe aus dieser Zone in dieselbe Richtung (der Vergleich). Grün = kommt klar öfter an,
+    rot = klar seltener, grau = kein klarer Unterschied oder zu wenige Pässe. Erwartet pass_light().
+    """
+    part = light[light.Zone == zone].copy()
+    part["order"] = [LIGHT_ROWS.index((r.Richtung, r.Kategorie)) for r in part.itertuples()]
+    part = part.sort_values("order")
+    labels = [f"{r.Richtung.capitalize()} {CATEGORY_WORDS[r.Kategorie]}" for r in part.itertuples()]
 
-    # Achsen: Zonen oben, Zeilen links
+    # Ein Balken pro Passart, Wert, n und Wort im Balken (weiss auf grün und rot), damit der Strich nichts verdeckt
+    fig = go.Figure(go.Bar(
+        y=labels, x=part["Erfolg (%)"], orientation="h", showlegend=False,
+        marker=dict(color=[LIGHT_COLORS[a] for a in part.Ampel], cornerradius=4),
+        text=[f"{value:.0f} % | n={n}{LIGHT_WORDS[light]}"
+              for value, n, light in zip(part["Erfolg (%)"], part["Pässe"], part.Ampel)],
+        textposition="inside", insidetextanchor="start", constraintext="none",
+        textfont=dict(color=["white" if a in ("grün", "rot") else INK for a in part.Ampel], size=11),
+        customdata=part[["Intervall (%)", "Vergleich (%)"]],
+        hovertemplate="%{y}<br>%{x:.0f} % angekommen (Unsicherheitsbereich %{customdata[0]} %)<br>"
+                      "Vergleich: %{customdata[1]:.0f} %<extra></extra>",
+    ))
+
+    # Strich beim Vergleich: alle Pässe aus dieser Zone in dieselbe Richtung
+    fig.add_trace(go.Scatter(
+        y=labels, x=part["Vergleich (%)"], mode="markers", showlegend=False, hoverinfo="skip",
+        marker=dict(symbol="line-ns", size=24, color=INK, line=dict(color=INK, width=2)),
+    ))
+
     fig.update_layout(
-        height=160 + 48 * len(rows), plot_bgcolor=SURFACE, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK),
-        margin=dict(l=10, r=10, t=140, b=10),
-        xaxis=dict(tickvals=list(range(len(columns))), ticktext=columns, side="top", showgrid=False, zeroline=False,
-                   range=[-0.5, len(columns) - 0.5]),
-        # automargin: Platz für die Zeilenbeschriftung, auch in schmalen Fenstern
-        yaxis=dict(tickvals=list(range(len(rows))), ticktext=rows, showgrid=False, zeroline=False,
-                   range=[-0.5, len(rows) - 0.5], automargin=True),
-        title=title_layout("Ampel: Welche Pässe kommen besser an?",
-                           f"{squad} | Vergleich mit Pässen aus gleicher Zone in gleiche Richtung<br>"
-                           "▲ signifikant besser | ● kein klarer Unterschied | ▼ signifikant schlechter | ○ zu wenige Pässe"),
+        height=150 + 36 * len(part), plot_bgcolor=SURFACE, paper_bgcolor=SURFACE, font=dict(family=FONT, color=INK),
+        margin=dict(l=10, r=20, t=90, b=30), bargap=0.3,
+        xaxis=dict(range=[0, 100], ticksuffix=" %", gridcolor=GRID, zeroline=False),
+        yaxis=dict(autorange="reversed", automargin=True),
+        title=title_layout(f"Zone {zone}: Welche Pässe kommen öfter an?",
+                           f"{squad} | Strich = alle Pässe aus Zone {zone} in dieselbe Richtung | "
+                           "grün = klar öfter, rot = klar seltener"),
     )
     return fig

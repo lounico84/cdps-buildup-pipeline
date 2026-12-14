@@ -5,7 +5,7 @@ import pytest
 
 from src.config import HIGH_PRESS_METRES, MIN_PASSES
 from src.helpers import direction_text, percent_text
-from src.metrics.insights import high_press_sentence
+from src.metrics.insights import high_press_sentence, season_sentence
 from src.metrics.scenes import DANGER, LOSS_ZONE1, SCENE_TYPES, ZONE3_SHOT, scene_list
 from src.metrics.season import THEM, US, season_table, team_rates
 
@@ -79,8 +79,21 @@ def test_high_press_sentence_needs_enough_data():
     many = pd.DataFrame([sequence(matchId=m, sequenceIndex=i, reachedZone3=m > 2)
                          for m in (1, 2, 3, 4) for i in range(MIN_PASSES)])
     sentence = high_press_sentence(many, pressure, "Team A")
-    assert "hoch pressende Gegner (2 Spiele)" in sentence
-    assert "**0 %**" in sentence and "**100 %**" in sentence
+    assert "In den 2 Spielen gegen hoch pressende Gegner" in sentence
+    assert "**0\u00a0%** von 60 Ballbesitzen" in sentence and "**100\u00a0%** von 60" in sentence
+
+
+def test_season_sentence_best_and_worst_match():
+    """Der Satz zum Saisonverlauf nennt das beste und das schlechteste Spiel, aber nur mit genug Ballbesitzen."""
+    sequences = pd.DataFrame([sequence(matchId=m, sequenceIndex=i, reachedZone3=m == 1 and i % 2 == 0)
+                              for m in (1, 2) for i in range(MIN_PASSES)])
+    sentence = season_sentence(season_table(sequences, MATCHES, "Team A"))
+    assert "In **1 von 2 Spielen**" in sentence
+    assert "Am häufigsten gegen Team B (50\u00a0% von 30 Ballbesitzen)" in sentence
+    assert "am seltensten gegen Team C (0\u00a0% von 30)" in sentence
+
+    # Zu wenige Ballbesitze pro Spiel: nur ein Hinweis
+    assert "zu wenige" in season_sentence(season_table(sequences.head(5), MATCHES, "Team A"))
 
 
 @pytest.mark.parametrize("angle, text", [(0, "vorwärts"), (40, "vorwärts links"), (90, "nach links"),

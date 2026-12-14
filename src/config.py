@@ -166,6 +166,6 @@ GOALS = {
     # Angekommen unter Druck (ab PRESSURE_THRESHOLD) und Vorwärtspässe aus Zone 1 (Saison: 69 % / 67 %)
     "success_under_pressure": 72,
     "forward_success_zone1": 70,
-    # Höchstens so viele Prozent der Pässe in roten Kombinationen der Ampel (Saison: 18 %)
+    # Höchstens so viele Prozent der Pässe in roten Passarten der Ampel (Saison: 18 %)
     "red_share_max": 15,
 }

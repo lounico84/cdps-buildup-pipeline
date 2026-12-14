@@ -78,7 +78,8 @@ LIGHT_DOTS = {"grün": "🟢", "rot": "🔴"}
 
 def light_sentences(light: pd.DataFrame) -> pd.DataFrame:
     """Nur die klaren Befunde der Ampel (grün und rot) als Sätze, z. B.
-    "🟢 Vorwärtspässe nach aussen in Zone 2 kommen öfter an: 71 % statt 63 % bei allen Vorwärtspässen in Zone 2."
+    "🟢 Vorwärtspässe nach aussen in Zone 2 kommen öfter an: 71 % von 318 Pässen, bei allen 801 Vorwärtspässen
+    in Zone 2 sind es 63 %."
 
     Erwartet pass_light(). Sortiert nach Zone, dann grün vor rot, dann nach Grösse des Unterschieds.
     Gelb (kein klarer Unterschied) und grau (zu wenige Pässe) werden nicht als Satz ausgegeben.
@@ -86,6 +87,9 @@ def light_sentences(light: pd.DataFrame) -> pd.DataFrame:
     # Keine Pässe: leere Tabelle
     if light.empty:
         return pd.DataFrame(columns=["Zone", "Ampel", "Satz"])
+
+    # Grösse der Vergleichsgruppe: alle Pässe aus derselben Zone in dieselbe Richtung
+    light = light.assign(alle=light.groupby(["Zone", "Richtung"])["Pässe"].transform("sum"))
 
     # Kurze Spaltennamen, damit sie im Text einfach zu verwenden sind
     clear = light[light.Ampel.isin(["grün", "rot"])].rename(columns={"Erfolg (%)": "erfolg", "Vergleich (%)": "vergleich"})
@@ -101,8 +105,8 @@ def light_sentences(light: pd.DataFrame) -> pd.DataFrame:
             "Ampel": item.Ampel,
             "Satz": f"{LIGHT_DOTS[item.Ampel]} **{passes} {CATEGORY_WORDS[item.Kategorie]} in Zone {item.Zone}** "
                     # Geschütztes Leerzeichen vor %, damit "92 %" nicht auf zwei Zeilen umbricht
-                    f"kommen {more} an: {item.erfolg:.0f}\u00a0% statt {item.vergleich:.0f}\u00a0% bei allen {DIRECTION_DATIVE[item.Richtung]} "
-                    f"in Zone {item.Zone} ({item.Pässe} Pässe).",
+                    f"kommen {more} an: {item.erfolg:.0f}\u00a0% von {item.Pässe} Pässen, bei allen {item.alle} "
+                    f"{DIRECTION_DATIVE[item.Richtung]} in Zone {item.Zone} sind es {item.vergleich:.0f}\u00a0%.",
         })
     return pd.DataFrame(rows, columns=["Zone", "Ampel", "Satz"])
 

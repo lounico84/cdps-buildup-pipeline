@@ -13,8 +13,8 @@ from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
 from src.metrics.passes import pass_light
 from src.preprocessing.prepare import prepare_events
-from src.visualization.aufbau import plot_activity_heatmap, plot_buildup_phase, plot_side_panel
-from src.visualization.paesse import own_passes, plot_pass_arrows, plot_pass_flows, plot_pass_light
+from src.visualization.buildup import plot_activity_heatmap, plot_buildup_phase, plot_side_panel
+from src.visualization.passes import own_passes, plot_pass_arrows, plot_pass_flows, plot_pass_light
 
 # Spiel aus data/raw wählen (kein Login nötig)
 match_id = choose_local_match()
@@ -42,8 +42,11 @@ figures = {
     "seiten_zone2": plot_side_panel(sequences, squad, "zone2"),
     "passpfeile": plot_pass_arrows(passes, squad, opponent_name(events, squad)),
     "passstroeme": plot_pass_flows(passes, squad, opponent_name(events, squad)),
-    "ampel": plot_pass_light(pass_light(events, squad), squad),
 }
+# Ampel: eine Grafik pro Zone
+light = pass_light(events, squad)
+for zone in sorted(light.Zone.unique()):
+    figures[f"ampel_zone{zone}"] = plot_pass_light(light, zone, squad)
 print("\nGespeichert:")
 for key, figure in figures.items():
     path = folder / f"{name}_{key}.html"

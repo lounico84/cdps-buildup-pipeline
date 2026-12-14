@@ -1,4 +1,4 @@
-"""Zeigt die Kennzahlen zu Ballbesitz-Definitionen, Ergebnis ab Zone 1 und Passrichtungs-Ampel (Raster und Sätze).
+"""Zeigt die Kennzahlen zu Ballbesitz-Definitionen, Ergebnis ab Zone 1 und Passrichtungs-Ampel (Tabelle und Sätze).
 
 Rechnet über alle Spiele in data/raw, an denen das gewählte Team beteiligt ist (für die Ampel braucht es viele Pässe).
 Start aus dem Projektordner: python -m scripts.ampel_anschauen

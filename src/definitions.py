@@ -1,4 +1,4 @@
-"""Alle Werte aus config.py mit einem Satz Erklärung, als Tabelle für den Tab "Für Analysten"."""
+"""Alle Werte aus config.py mit einem Satz Erklärung, als Tabelle für die Seite "Definitionen und Glossar"."""
 
 import pandas as pd
 

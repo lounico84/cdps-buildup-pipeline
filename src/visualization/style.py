@@ -62,10 +62,9 @@ RESULT_STYLE = {
     "Niederlage": dict(color="#d03b3b", symbol="triangle-down"),
 }
 
-# Ampel mit Zeichen, damit die Bedeutung nicht nur an der Farbe hängt.
-# Gelb (kein klarer Unterschied) bewusst hell, damit Grün und Rot hervorstechen
-LIGHT_COLORS = {"grün": "#0ca30c", "gelb": "#fbe3a6", "rot": "#d03b3b", "grau": "#f0efec"}
-LIGHT_SYMBOLS = {"grün": "▲", "gelb": "●", "rot": "▼", "grau": "○"}
+# Ampel: Balken grün oder rot nur bei klarem Unterschied, sonst grau (gelb = kein klarer Unterschied,
+# grau = zu wenige Pässe). Das Wort "öfter" / "seltener" steht zusätzlich am Balken, nicht nur die Farbe
+LIGHT_COLORS = {"grün": "#0ca30c", "rot": "#d03b3b", "gelb": GREY, "grau": GREY}
 
 
 # ---------- Titel ----------

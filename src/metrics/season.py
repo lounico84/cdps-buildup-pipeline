@@ -36,6 +36,8 @@ def season_table(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str) -> 
     zone1 = sequences[(sequences.squadName == squad) & (sequences.startZone == 1)]
     per_match = zone1.groupby("matchId").agg(n=("sequenceIndex", "size"), zone2=("reachedZone2", "mean"),
                                              zone3=("reachedZone3", "mean"))
+    # Gleicher Indexname wie in der Spielliste, sonst geht "Spiel" verloren, wenn nicht alle Spiele Daten haben
+    per_match = per_match.rename_axis("Spiel")
     table = matches.set_index("Spiel").join(per_match, how="inner").sort_values("Datum").reset_index()
     table[["zone2", "zone3"]] = table[["zone2", "zone3"]].astype(float) * 100
     table["Label"] = table.Spiel.map(match_labels(matches))
@@ -62,7 +64,7 @@ def pressure_by_match(events: pd.DataFrame, matches: pd.DataFrame, squad: str) -
         n=("metresFromOwnGoal", "size"),
         median=("metresFromOwnGoal", "median"),
         zone1=("startZone", lambda z: (z == 1).mean() * 100),
-    )
+    ).rename_axis("Spiel")
     table = matches.set_index("Spiel").join(per_match, how="inner").sort_values("Datum").reset_index()
     table["Label"] = table.Spiel.map(match_labels(matches))
     return table

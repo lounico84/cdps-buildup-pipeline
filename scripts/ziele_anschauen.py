@@ -9,10 +9,12 @@ from src.events.possession import add_control
 from src.events.sequences import build_sequences
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
-from src.metrics.insights import light_insights, overview_insights, pass_insights, possession_insights
+from src.metrics.insights import (
+    buildup_goals, length_sentence, light_insights, pass_metrics, phase_sentence, possession_insights, side_sentence,
+)
 from src.metrics.passes import pass_light
 from src.preprocessing.prepare import prepare_events
-from src.visualization.paesse import own_passes
+from src.visualization.passes import own_passes
 
 # Spiel aus data/raw wählen (kein Login nötig), Pipeline bis zu den Ballbesitzen
 match_id = choose_local_match()
@@ -29,10 +31,12 @@ for key, value in GOALS.items():
     print(f"  {key}: {value}")
 
 # Pro Bereich: Ziele und Aussagen (ohne Markdown-Sterne für die Konsole)
+passes = own_passes(events, squad)
 sections = {
-    "Überblick": overview_insights(sequences, squad),
+    "Spielaufbau": (buildup_goals(sequences, squad), [phase_sentence(sequences, squad), side_sentence(sequences, squad)]),
     "Ballbesitz-Definition": possession_insights(add_control(events, sequences), squad),
-    "Pässe": pass_insights(own_passes(events, squad)),
+    "Pässe": ([f"{label}: {value:.0f} % angekommen (n={n}, Ziel {goal or 'keines'})"
+               for label, value, n, goal in pass_metrics(passes)], [length_sentence(passes)]),
     "Ampel": light_insights(pass_light(events, squad)),
 }
 for name, (goals, facts) in sections.items():

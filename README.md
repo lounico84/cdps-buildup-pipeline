@@ -11,7 +11,7 @@ Eine Pipeline für Impect-Eventdaten und ein Dashboard für den Trainer der FC S
 - **Gegnerdruck:** Auf welcher Höhe setzt uns der Gegner unter Druck, und was heisst das für den Aufbau?
 - **Offensiv und Transition:** Geordneter Aufbau gegenüber Umschalten nach Ballgewinn.
 
-![Dashboard, Tab „Auf einen Blick“ (künstliches Testspiel)](docs/bilder/dashboard.png)
+![Dashboard (künstliches Testspiel)](docs/bilder/dashboard.png)
 
 *Das Bild zeigt das künstliche Testspiel (Team Blau), keine echten Impect-Daten.*
 
@@ -30,15 +30,22 @@ Die Pipeline schreibt pro Mannschaft vier Dateien nach `data/processed/<Mannscha
 
 ## Dashboard
 
-| Tab | Für wen | Inhalt |
+Links in der Seitenleiste: Mannschaft, Spiel (alle oder eines) und die Seiten in zwei Gruppen.
+Jede Trainer-Seite beginnt mit einer Frage und einer Antwort in einem Satz, darunter höchstens drei Kennzahlen,
+eine Hauptgrafik, höchstens zwei Grafiken nebeneinander und die Zahlen als Tabelle zum Aufklappen.
+
+| Seite | Gruppe | Inhalt |
 |---|---|---|
-| Auf einen Blick | Trainer | Drei Kernaussagen und drei Kennzahlen im Vergleich zum Gegner |
+| Übersicht | Trainer | Drei Kennzahlen im Vergleich zum Gegner |
 | Saisonverlauf | Trainer | Zone 2 und Zone 3 erreicht pro Spiel, mit Resultat und Ziel |
 | Gegnerdruck | Trainer | Wo wir unter Druck kommen, Druckhöhe pro Gegner, Vergleich hohes Pressing |
-| Spielaufbau | Trainer | Start des Ballbesitzes, Offensiv und Transition, Seiten, Heatmap |
-| Pässe | Trainer | Passpfeile, Passströme, Erfolg nach Druck und Länge, Ampel |
+| Spielaufbau | Trainer | Zone 3 erreicht nach Start des Ballbesitzes, Seiten aus Zone 1 und von Zone 2 in Zone 3 |
+| Pässe | Trainer | Passströme, alle Pässe als Pfeile, Erfolg nach Druck auf den Passgeber und nach Passlänge |
 | Szenen | Trainer, Video | Gefährliche Ballverluste und Wege von Zone 1 bis zum Abschluss mit Minute, als CSV |
-| Für Analysten | Analyst | Kontrollierter Aufbau, Ampel-Raster, Passrichtungen, Glossar, Definitionen |
+| Spielaufbau im Detail | Analyse | Ziele, Offensiv und Transition, Heatmap „Wo spielen wir?“ |
+| Ballbesitz-Definition | Analyse | Kontrollierter Aufbau mit Schiebereglern |
+| Ampel und Passrichtungen | Analyse | Ampel in Sätzen und als Balken pro Zone, Druck auf den Empfänger, Passrichtung |
+| Definitionen und Glossar | Analyse | Alle Begriffe und alle Werte aus `src/config.py` |
 
 Begriffe: [docs/glossar.md](docs/glossar.md). Offene Definitionen und Ziele: [docs/abstimmung.md](docs/abstimmung.md).
 
@@ -89,7 +96,8 @@ src/
   events/           Ballbesitze (Start, Ende, erreichte Zonen, Ballverlust)
   metrics/          Kennzahlen und Aussagen in Worten
   visualization/    Plotly-Grafiken (Spielfeld, Spielaufbau, Pässe, Diagramme, Farben)
-dashboard/          Streamlit-Dashboard (app.py)
+dashboard/          Streamlit-Dashboard: app.py (Daten, Seitenleiste, Navigation),
+                    blocks.py (gemeinsame Bausteine), seiten/ (eine Datei pro Seite)
 scripts/            Einzelne Schritte anschauen (fragen nach Spiel und Team)
 tests/              Automatische Tests (python -m pytest)
 docs/               Glossar, Abstimmung mit dem Verein, Bilder
