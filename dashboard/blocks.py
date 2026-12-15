@@ -10,9 +10,9 @@ def show_chart(fig, place=st) -> None:
 
 
 def show_insights(goals: list[str], facts: list[str]) -> None:
-    """Kasten mit Zielen (Vorschlag) und automatischen Aussagen aus den Daten."""
+    """Kasten mit Zielen und automatischen Aussagen aus den Daten."""
     with st.container(border=True):
-        st.markdown("**🎯 Ziel** (Vorschlag, mit dem FC St. Gallen abzustimmen)")
+        st.markdown("**🎯 Ziel** (in der Seitenleiste unter „Ziele anpassen“ änderbar)")
         for line in goals:
             st.markdown(line)
         if facts:

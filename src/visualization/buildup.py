@@ -71,10 +71,14 @@ def plot_pressure_heatmap(events: pd.DataFrame, squad: str) -> go.Figure:
     if pressured.empty:
         return fig
 
-    # Linie beim Median: Die Hälfte des Drucks kommt näher am eigenen Tor
+    # Linie beim Median: Die Hälfte des Drucks kommt näher am eigenen Tor.
+    # In jedem Streifen eine Lücke in der Mitte, damit die Linie keine Zahl kreuzt
     median = float(pressured.metresFromOwnGoal.median())
     x = PITCH_X_MIN + median
-    fig.add_shape(type="line", x0=x, x1=x, y0=DIM.bottom, y1=DIM.top, line=dict(color=INK, width=2, dash="dash"))
+    for bottom, top in zip(Y_EDGES[:-1], Y_EDGES[1:]):
+        middle = (bottom + top) / 2
+        fig.add_shape(type="line", x0=x, x1=x, y0=bottom, y1=middle - 3, line=dict(color=INK, width=2, dash="dash"))
+        fig.add_shape(type="line", x0=x, x1=x, y0=middle + 3, y1=top, line=dict(color=INK, width=2, dash="dash"))
     fig.add_annotation(x=x, y=DIM.top, text=f"<b>Median: {median:.0f} m vom eigenen Tor</b>", showarrow=False,
                        yanchor="bottom", font=dict(size=12, color=INK), bgcolor=SURFACE)
     return fig

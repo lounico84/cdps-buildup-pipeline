@@ -16,10 +16,10 @@ st.header("Wie entwickeln wir uns über die Saison?")
 if table.empty:
     st.info("Keine Spiele mit Ballbesitzen ab Zone 1.")
     st.stop()
-st.markdown(season_sentence(table))
+st.markdown(season_sentence(table, st.session_state.goal_values))
 
 # Hauptgrafik, darunter der Hinweis auf Spiele mit wenigen Ballbesitzen
-show_chart(plot_season(table))
+show_chart(plot_season(table, st.session_state.goal_values))
 few = table[table.n < MIN_PASSES]
 st.caption("Zeigt immer alle Spiele, unabhängig von der Auswahl in der Seitenleiste."
            + (f" Wenige Daten (unter {MIN_PASSES} Ballbesitze ab Zone 1): {', '.join(few.Label)}." if len(few) else ""))

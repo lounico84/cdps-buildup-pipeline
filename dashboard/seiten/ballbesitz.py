@@ -56,6 +56,6 @@ col3.metric("Zone 3 erreicht", percent_text(own_zone1.reachedZone3.mean()), help
 col4.metric("Zone 3 kontrolliert", percent_text(own_zone1.zone3Controlled.mean()), help=count)
 
 # Ziel und Aussage mit der gewählten Definition, Ergebnis nach erstem Versuch, alle Varianten
-show_insights(*possession_insights(controlled, squad))
+show_insights(*possession_insights(controlled, squad, st.session_state.goal_values))
 show_table(zone1_outcomes(controlled, squad), "Ergebnis ab Zone 1 nach erstem Versuch nach vorne")
 show_table(compare_definitions(events, sequences, squad, stats=stats), "Alle Definitionen im Vergleich")

@@ -22,19 +22,24 @@ all_passes = own_passes(events, squad)
 st.header("Wann kommen unsere Pässe an?")
 st.markdown(length_sentence(all_passes))
 
-# Drei Kennzahlen: Anteil angekommen, mit Abstand zum Ziel (Vorschlag)
-for column, (label, value, n, goal) in zip(st.columns(3), pass_metrics(all_passes)):
-    delta = None if goal is None or pd.isna(value) else f"{value - goal:+.0f} Prozentpunkte zum Ziel ({goal} %)"
+# Drei Kennzahlen: Anteil angekommen, mit Abstand zum Ziel (aus der Seitenleiste).
+# Der Abstand als ganze Zahl, damit Streamlit bei 0 keinen Pfeil zeigt
+for column, (label, value, n, goal) in zip(st.columns(3), pass_metrics(all_passes, st.session_state.goal_values)):
+    delta = None if goal is None or pd.isna(value) else round(value - goal)
     column.metric(f"{label} angekommen", "keine Daten" if pd.isna(value) else f"{value:.0f} %", delta=delta,
+                  delta_description=f"Prozentpunkte zum Ziel ({goal} %)" if delta is not None else None,
                   help=f"Von {n} Pässen.")
 
-# Filter in einer Reihe: Zone, Phase, Ausgang, Richtung (gelten für die Grafiken darunter)
-col1, col2, col3, col4 = st.columns(4)
-zones = col1.multiselect("Startzone", [1, 2, 3], default=[1, 2, 3], format_func=lambda z: f"Zone {z}")
-phase_names = col2.multiselect("Phase", list(PHASE_LABELS.values()), default=list(PHASE_LABELS.values()))
-outcomes = col3.multiselect("Ausgang", OUTCOMES, default=OUTCOMES)
+# Filter als Knöpfe zum An- und Abwählen (gelten für die Grafiken darunter).
+# Die zwei kurzen Filter nebeneinander, Phase und Ausgang mit mehr Werten je in einer eigenen Reihe
+col1, col2 = st.columns(2)
+zones = col1.pills("Startzone", [1, 2, 3], selection_mode="multi", default=[1, 2, 3],
+                   format_func=lambda z: f"Zone {z}")
 all_directions = ["vorwärts", "seitlich", "rückwärts"]
-directions = col4.multiselect("Passrichtung", all_directions, default=all_directions)
+directions = col2.pills("Passrichtung", all_directions, selection_mode="multi", default=all_directions)
+phase_names = st.pills("Phase", list(PHASE_LABELS.values()), selection_mode="multi",
+                       default=list(PHASE_LABELS.values()))
+outcomes = st.pills("Ausgang", OUTCOMES, selection_mode="multi", default=OUTCOMES)
 if not (zones and phase_names and outcomes and directions):
     st.info("Bitte in jedem Filter mindestens einen Wert wählen.")
     st.stop()

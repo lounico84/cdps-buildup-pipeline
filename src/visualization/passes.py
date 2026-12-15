@@ -153,5 +153,5 @@ def plot_pass_light(light: pd.DataFrame, zone: int, squad: str) -> go.Figure:
                  f"{squad} | Strich = alle Pässe aus Zone {zone} in dieselbe Richtung | "
                  "grün = klar öfter, rot = klar seltener", bar_height(len(part)))
     fig.update_layout(bargap=0.3, xaxis=dict(range=[0, 100], ticksuffix=" %", gridcolor=GRID, zeroline=False),
-                      yaxis=dict(autorange="reversed", automargin=True))
+                      yaxis=dict(autorange="reversed", automargin=True, ticksuffix="  "))
     return fig

@@ -25,6 +25,8 @@ Die Werte in Klammern beziehen sich auf die FC St. Gallen U21, Saison 26/27 (12 
 ## Ziele
 
 Gewählt knapp über den Werten der Saison 26/27, damit sie erreichbar sind, aber eine Verbesserung verlangen.
+Im Dashboard lassen sie sich in der Seitenleiste unter „Ziele anpassen“ ausprobieren. Die festen Startwerte
+stehen in `src/config.py`.
 
 | Nr. | Ziel | Vorschlag | Saison 26/27 | Name in config.py |
 |---|---|---|---|---|
@@ -40,3 +42,9 @@ Fragen an den Verein:
 - Sind das die richtigen Ziele für die U21, oder gibt es eigene Zielwerte des Vereins?
 - Soll es ein Ziel für **Ballverluste in Zone 1 unter Druck** geben? (Saison: 9.1 pro Spiel, Gegner 13.1)
 - Sollen die Ziele für Offensiv und Transition getrennt gelten? (Saison Zone 3 erreicht: Offensiv 36 %, Transition 15 %)
+
+## Dashboard
+
+- Das Grün für Knöpfe und Regler (`#00843d` in `.streamlit/config.toml`) ist dem Vereinsgrün nur angenähert.
+  Welchen Farbcode verwendet der FC St. Gallen?
+- Die Übersicht zeigt drei Kennzahlen im Vergleich zum Gegner. Sind das die drei, die der Trainer zuerst sehen will?

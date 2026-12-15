@@ -57,7 +57,8 @@ def definitions_table() -> pd.DataFrame:
         ("Statistik", "MIN_MATCHES", config.MIN_MATCHES, "So viele Spiele braucht jede Gruppe für einen Vergleich."),
     ]
     # Ziele (Vorschlag) einzeln aufführen
-    rows += [("Ziele", f"GOALS[\"{key}\"]", value, "Ziel in Prozent (Vorschlag, mit dem FC St. Gallen abzustimmen).")
+    rows += [("Ziele", f"GOALS[\"{key}\"]", value,
+              "Ziel in Prozent (Vorschlag, mit dem FC St. Gallen abzustimmen). Im Dashboard in der Seitenleiste änderbar.")
              for key, value in config.GOALS.items()]
     return pd.DataFrame([(group, name, fmt(value), text) for group, name, value, text in rows],
                         columns=["Bereich", "Name in config.py", "Wert", "Erklärung"])

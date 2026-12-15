@@ -21,7 +21,7 @@ st.markdown("Jeder Pass wird nur mit Pässen aus derselben Zone in dieselbe Rich
 if st.session_state.match_id is not None:
     st.info("In einem einzelnen Spiel sind es meist zu wenige Pässe. Für die Ampel besser „Alle Spiele“ wählen.")
 light = pass_light(events, squad)
-show_insights(*light_insights(light))
+show_insights(*light_insights(light, st.session_state.goal_values))
 if light.empty:
     st.info("Keine Pässe für die Ampel.")
 else:

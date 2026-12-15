@@ -13,7 +13,8 @@ sequences = st.session_state.sequences
 
 # Ziele und Aussagen (alle Ballbesitze ab Zone 1)
 st.header("Spielaufbau im Detail")
-show_insights(buildup_goals(sequences, squad), [phase_sentence(sequences, squad), side_sentence(sequences, squad)])
+show_insights(buildup_goals(sequences, squad, st.session_state.goal_values),
+              [phase_sentence(sequences, squad), side_sentence(sequences, squad)])
 
 # Offensiv und Transition nebeneinander, mit Filter nach Start des Ballbesitzes
 st.subheader("Wie weit kommen wir im Offensivspiel und nach Ballgewinn?")

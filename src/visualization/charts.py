@@ -12,7 +12,7 @@ from src.visualization.style import (
 )
 
 
-def plot_season(table: pd.DataFrame) -> go.Figure:
+def plot_season(table: pd.DataFrame, goal_values: dict = GOALS) -> go.Figure:
     """Saisonverlauf: pro Spiel Anteil der Ballbesitze ab Zone 1, die Zone 2 und Zone 3 erreichen.
 
     Punkte nach Resultat (Farbe und Zeichen), Ziele gestrichelt. Erwartet season_table().
@@ -30,7 +30,7 @@ def plot_season(table: pd.DataFrame) -> go.Figure:
                            xanchor="left", xshift=12, font=dict(size=12, color=color))
 
         # Ziel als gestrichelte Linie in derselben Farbe
-        goal = GOALS[f"{column}_reached"]
+        goal = goal_values[f"{column}_reached"]
         fig.add_hline(y=goal, line=dict(color=color, width=1, dash="dash"), opacity=0.6,
                       annotation_text=f"Ziel {name}: {goal} %", annotation_position="top left",
                       annotation_font=dict(size=11, color=color))
@@ -59,19 +59,20 @@ def plot_season(table: pd.DataFrame) -> go.Figure:
 
 def plot_match_bars(table: pd.DataFrame, column: str, title: str, info: str, unit: str,
                     line: float | None = None) -> go.Figure:
-    """Ein liegender Balken pro Spiel (erstes Spiel oben), Wert und n neben dem Balken, optional eine gestrichelte
+    """Ein liegender Balken pro Spiel (erstes Spiel oben), Wert und n im Balken, optional eine gestrichelte
     Linie (ihre Bedeutung gehört in den Untertitel info)."""
     fig = go.Figure(go.Bar(
         y=table.Label, x=table[column], orientation="h", marker=dict(color=BLUE, cornerradius=4),
         text=[f"{v:.0f}{unit} | n={n}" for v, n in zip(table[column], table.n)],
-        textposition="outside", textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
+        textposition="inside", insidetextanchor="start", textfont=dict(color="white", size=11),
         hovertemplate="%{y}<br>%{x:.0f}" + unit + "<extra></extra>",
     ))
     # Senkrechte gestrichelte Linie (z. B. Grenze für hohes Pressing)
     if line is not None:
         fig.add_vline(x=line, line=dict(color=INK, width=1.5, dash="dash"), layer="below")
-    apply_layout(fig, title, info, bar_height(len(table)), right=90)
-    fig.update_layout(bargap=0.3, yaxis=dict(autorange="reversed", showgrid=False, automargin=True),
+    apply_layout(fig, title, info, bar_height(len(table)))
+    # ticksuffix: etwas Abstand zwischen Beschriftung und Balken
+    fig.update_layout(bargap=0.3, yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "),
                       xaxis=dict(showgrid=True, gridcolor=GRID, ticksuffix=unit, rangemode="tozero"))
     return fig
 
@@ -91,13 +92,14 @@ def plot_start_types(table: pd.DataFrame, column: str, zone: int) -> go.Figure:
             textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
             hovertemplate="%{y}<br>%{x:.0f} % erreichen Zone " + str(zone) + "<extra></extra>",
         ))
+    # Höhe nach Anzahl Balken (zwei pro Starttyp). Keine Legende: der Untertitel nennt die Farben
     apply_layout(fig, f"Zone {zone} erreicht nach Start des Ballbesitzes",
-                 "Ballbesitze ab Zone 1 | wir blau, Gegner grau | n = Anzahl Ballbesitze", right=90)
-    fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08,
+                 "Ballbesitze ab Zone 1 | wir blau, Gegner grau | n = Anzahl Ballbesitze",
+                 bar_height(2 * table.startType.nunique()), right=90)
+    fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08, showlegend=False,
                       xaxis=dict(range=[0, 100], ticksuffix=" %", showgrid=True, gridcolor=GRID),
                       # Erster Starttyp oben, Wir über Gegner
-                      yaxis=dict(autorange="reversed", showgrid=False, automargin=True),
-                      legend=dict(traceorder="normal", orientation="h", y=-0.12, x=0, xanchor="left"))
+                      yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "))
     return fig
 
 
