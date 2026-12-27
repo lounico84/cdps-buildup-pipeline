@@ -15,7 +15,7 @@ from src.ingestion.impect_api import (
     connect, get_iterations, get_local_matches, get_matches, get_squads, load_events, matches_of_squad, read_local_events,
 )
 from src.menu import choose
-from src.metrics.buildup import buildup_from_zone1
+from src.metrics.buildup import after_regain, buildup_from_zone1
 from src.preprocessing.prepare import prepare_events
 
 
@@ -111,10 +111,15 @@ def main() -> None:
     pd.DataFrame(infos).to_csv(folder / "spiele.csv", index=False, encoding="utf-8-sig")
     (folder / "team.json").write_text(json.dumps({"name": squad}, ensure_ascii=False), encoding="utf-8")
 
-    # Kurze Zusammenfassung für die eigene Mannschaft (nur Ausgabe, wird nicht gespeichert)
-    season = buildup_from_zone1(sequences.assign(matchId="Saison"))
+    # Kurze Zusammenfassung für die eigene Mannschaft, geordneter Start und nach Ballgewinn getrennt
+    # (nur Ausgabe, wird nicht gespeichert)
+    own = sequences[sequences.squadName == squad]
+    regain = after_regain(own)
+    parts = [buildup_from_zone1(group.assign(matchId="Saison"), by_phase=False).assign(Start=name)
+             for name, group in [("Geordnet", own[~regain]), ("Nach Ballgewinn", own[regain])]]
+    summary = pd.concat(parts).drop(columns=["Spiel", "Team"])
     print(f"\nSpielaufbau ab Zone 1, alle Spiele ({squad}):")
-    print(season[season.Team == squad].drop(columns=["Spiel", "Team"]).to_string(index=False))
+    print(summary[["Start", *summary.columns[:-1]]].to_string(index=False))
     print(f"\nGespeichert in {folder}")
 
     # Hinweis auf übersprungene Spiele

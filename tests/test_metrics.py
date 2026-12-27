@@ -7,7 +7,7 @@ import pytest
 
 from src.metrics.buildup import after_regain
 from src.metrics.insights import MIN_COUNT, pass_metrics, patience_sentence, start_sentence, zone_pass_sentence
-from src.metrics.passes import wilson_interval
+from src.metrics.passes import might_be_chance, wilson_interval
 
 
 def test_wilson_interval_known_value():
@@ -90,7 +90,22 @@ def test_start_sentence_ordered_against_regain():
             # Start in Zone 2 zählt nicht
             + [{"squadName": "Team A", "startZone": 2, "startType": "Abstoss", "reachedZone3": True}])
     sequences = pd.DataFrame(rows)
+    # 30 % gegenüber 20 % bei 40 und 50 Ballbesitzen: der Unterschied kann Zufall sein
     assert start_sentence(sequences, "Team A") == ("Bei **geordnetem Start** kommen 30\u00a0% von 40 Ballbesitzen ab "
-                                                   "Zone 1 bis Zone 3, **nach Ballgewinn** 20\u00a0% von 50.")
+                                                   "Zone 1 bis Zone 3, **nach Ballgewinn** 20\u00a0% von 50. "
+                                                   "Der Unterschied kann Zufall sein.")
     few = sequences[(sequences.startType == "Abstoss")].head(MIN_COUNT - 1)
     assert "zu wenige" in start_sentence(pd.concat([few, sequences[sequences.startType != "Abstoss"]]), "Team A")
+
+
+def test_might_be_chance_newcombe():
+    """Der Unterschied kann Zufall sein, wenn das Newcombe-Intervall der Differenz 0 enthält."""
+    # Gleiche Quote: immer Zufall möglich
+    assert might_be_chance(10, 50, 10, 50)
+    # 30 % gegenüber 20 % bei 40 und 50: Intervall etwa -8 bis +28 Prozentpunkte, enthält 0
+    assert might_be_chance(12, 40, 10, 50)
+    # 60 % gegenüber 20 % bei je 100: klarer Unterschied, in beide Richtungen gleich
+    assert not might_be_chance(60, 100, 20, 100)
+    assert not might_be_chance(20, 100, 60, 100)
+    # Grenzfall aus der Literatur (Newcombe 1998, Beispiel 56/70 gegen 48/80): Intervall 0.0524 bis 0.3339
+    assert not might_be_chance(56, 70, 48, 80)

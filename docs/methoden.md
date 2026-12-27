@@ -84,6 +84,8 @@ Ein **Ballbesitz** sind alle Aktionen des Teams mit Ball, die Impect im selben S
 - **Mindestanzahl**: Unter `MIN_PASSES` = 30 Pässen oder Ballbesitzen macht das Dashboard keine Aussage: Es zeigt
   nur n, eine graue Stufe oder einen Hinweis (Vorschlag). Ein Vergleich zwischen Gruppen von Spielen braucht `MIN_MATCHES` = 2 Spiele pro
   Gruppe.
+- **Vergleich zweier Quoten**: Enthält das 95 %-Intervall der Differenz nach Newcombe (gebaut aus den zwei
+  Wilson-Intervallen) die 0, endet der Satz mit „Der Unterschied kann Zufall sein.“
 - **Hohes Pressing**: Ein Gegner presst hoch, wenn der Median des Abstands zum eigenen Tor bei unseren Aktionen unter
   Druck in diesem Spiel unter `HIGH_PRESS_METRES` = 52.5 m liegt (Vorschlag).
 

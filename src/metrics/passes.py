@@ -18,6 +18,20 @@ def wilson_interval(successes: int, n: int, z: float = Z) -> tuple[float, float]
     return center - half, center + half
 
 
+def might_be_chance(successes1: int, n1: int, successes2: int, n2: int) -> bool:
+    """Kann der Unterschied zwischen zwei Quoten Zufall sein?
+
+    95 %-Intervall der Differenz nach Newcombe, gebaut aus den zwei Wilson-Intervallen. Enthält es 0, ja.
+    """
+    p1, p2 = successes1 / n1, successes2 / n2
+    low1, high1 = wilson_interval(successes1, n1)
+    low2, high2 = wilson_interval(successes2, n2)
+    # Untere und obere Grenze der Differenz p1 - p2
+    low = p1 - p2 - np.sqrt((p1 - low1) ** 2 + (high2 - p2) ** 2)
+    high = p1 - p2 + np.sqrt((high1 - p1) ** 2 + (p2 - low2) ** 2)
+    return bool(low <= 0 <= high)
+
+
 # ---------- Erfolg nach Druck und Länge ----------
 
 # Stufen für Druck und Passlänge (PRESSURE_BINS, LENGTH_BINS) stehen in config.py

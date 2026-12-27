@@ -1,6 +1,6 @@
 # Glossar
 
-Die Begriffe aus dem Dashboard, kurz erklärt. Wie sie berechnet werden, steht in [methoden.md](methoden.md), alle
+Die Begriffe aus dem Dashboard, kurz erklärt. Wie sie berechnet werden, steht in `docs/methoden.md`, alle
 Zahlenwerte in `src/config.py`.
 
 ## Zone 1, Zone 2, Zone 3

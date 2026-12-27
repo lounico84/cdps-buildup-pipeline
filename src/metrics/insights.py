@@ -7,9 +7,13 @@ import pandas as pd
 
 from src.config import HIGH_PRESS_METRES, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES
 from src.metrics.buildup import after_regain
+from src.metrics.passes import might_be_chance
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
+
+# Zusatz am Ende eines Vergleichssatzes, wenn der Unterschied Zufall sein kann (Regel in might_be_chance)
+CHANCE_NOTE = " Der Unterschied kann Zufall sein."
 
 
 def share(value: float) -> str:
@@ -48,8 +52,12 @@ def start_sentence(sequences: pd.DataFrame, squad: str) -> str:
     if min(len(ordered), len(transition)) < MIN_COUNT:
         return (f"Für den Vergleich geordneter Start gegenüber Ballgewinn gibt es zu wenige Ballbesitze ab Zone 1: "
                 f"{len(ordered)} mit geordnetem Start und {len(transition)} nach Ballgewinn, nötig sind je {MIN_COUNT}.")
-    return (f"Bei **geordnetem Start** kommen {share(ordered.reachedZone3.mean())} von {len(ordered)} Ballbesitzen "
-            f"ab Zone 1 bis Zone 3, **nach Ballgewinn** {share(transition.reachedZone3.mean())} von {len(transition)}.")
+    sentence = (f"Bei **geordnetem Start** kommen {share(ordered.reachedZone3.mean())} von {len(ordered)} Ballbesitzen "
+                f"ab Zone 1 bis Zone 3, **nach Ballgewinn** {share(transition.reachedZone3.mean())} von "
+                f"{len(transition)}.")
+    # Zusatz, wenn der Unterschied Zufall sein kann
+    chance = might_be_chance(ordered.reachedZone3.sum(), len(ordered), transition.reachedZone3.sum(), len(transition))
+    return sentence + (CHANCE_NOTE if chance else "")
 
 
 def patience_sentence(sequences: pd.DataFrame, squad: str) -> str:
@@ -62,23 +70,31 @@ def patience_sentence(sequences: pd.DataFrame, squad: str) -> str:
         return (f"Für den Vergleich geduldiger gegenüber direktem Aufbau gibt es zu wenige Ballbesitze ab Zone 1: "
                 f"{len(patient)} mit 3 oder mehr Pässen und {len(direct)} ohne Pass vor dem ersten Versuch, "
                 f"nötig sind je {MIN_COUNT}.")
-    return (f"Mit **3 oder mehr Pässen** in Zone 1 vor dem ersten Versuch nach vorne kommen "
-            f"{share(patient.reachedZone3.mean())} von {len(patient)} Ballbesitzen bis Zone 3, **ohne Pass** "
-            f"{share(direct.reachedZone3.mean())} von {len(direct)}.")
+    sentence = (f"Mit **3 oder mehr Pässen** in Zone 1 vor dem ersten Versuch nach vorne kommen "
+                f"{share(patient.reachedZone3.mean())} von {len(patient)} Ballbesitzen bis Zone 3, **ohne Pass** "
+                f"{share(direct.reachedZone3.mean())} von {len(direct)}.")
+    # Zusatz, wenn der Unterschied Zufall sein kann
+    chance = might_be_chance(patient.reachedZone3.sum(), len(patient), direct.reachedZone3.sum(), len(direct))
+    return sentence + (CHANCE_NOTE if chance else "")
 
 
 def side_sentence(sequences: pd.DataFrame, squad: str) -> str:
     """Satz: Über welche Seite des ersten Versuchs aus Zone 1 erreichen wir am häufigsten Zone 3?"""
     zone1 = sequences[(sequences.squadName == squad) & (sequences.startZone == 1)]
-    by_side = zone1.dropna(subset=["exitSide"]).groupby("exitSide").reachedZone3.agg(["mean", "size"])
+    by_side = zone1.dropna(subset=["exitSide"]).groupby("exitSide").reachedZone3.agg(["mean", "size", "sum"])
     by_side = by_side[by_side["size"] >= MIN_COUNT].sort_values("mean", ascending=False)
     if len(by_side) < 2:
         return (f"Für einen Vergleich der Seiten gibt es zu wenige Ballbesitze ab Zone 1: nötig sind {MIN_COUNT} "
                 "pro Seite.")
     best, worst = by_side.index[0], by_side.index[-1]
-    return (f"Geht der erste Versuch aus Zone 1 über **{SIDE_WORDS[best]}**, kommen {share(by_side.loc[best, 'mean'])} "
-            f"von {int(by_side.loc[best, 'size'])} Ballbesitzen bis Zone 3 (am meisten), über **{SIDE_WORDS[worst]}** "
-            f"{share(by_side.loc[worst, 'mean'])} von {int(by_side.loc[worst, 'size'])} (am wenigsten).")
+    sentence = (f"Geht der erste Versuch aus Zone 1 über **{SIDE_WORDS[best]}**, kommen "
+                f"{share(by_side.loc[best, 'mean'])} von {int(by_side.loc[best, 'size'])} Ballbesitzen bis Zone 3 "
+                f"(am meisten), über **{SIDE_WORDS[worst]}** {share(by_side.loc[worst, 'mean'])} von "
+                f"{int(by_side.loc[worst, 'size'])} (am wenigsten).")
+    # Zusatz, wenn der Unterschied zwischen der besten und der schlechtesten Seite Zufall sein kann
+    chance = might_be_chance(by_side.loc[best, "sum"], by_side.loc[best, "size"],
+                             by_side.loc[worst, "sum"], by_side.loc[worst, "size"])
+    return sentence + (CHANCE_NOTE if chance else "")
 
 
 # ---------- Pässe ----------
@@ -168,6 +184,9 @@ def high_press_sentence(season: pd.DataFrame, pressure: pd.DataFrame, squad: str
     n_other = pressure.Spiel.nunique() - n_high
     if min(n_high, n_other) < MIN_MATCHES or min(len(high), len(other)) < MIN_COUNT:
         return None
-    return (f"In den {n_high} Spielen gegen hoch pressende Gegner kommen **{share(high.reachedZone3.mean())}** von "
-            f"{len(high)} Ballbesitzen ab Zone 1 bis Zone 3, in den {n_other} anderen Spielen "
-            f"**{share(other.reachedZone3.mean())}** von {len(other)}.")
+    sentence = (f"In den {n_high} Spielen gegen hoch pressende Gegner kommen **{share(high.reachedZone3.mean())}** von "
+                f"{len(high)} Ballbesitzen ab Zone 1 bis Zone 3, in den {n_other} anderen Spielen "
+                f"**{share(other.reachedZone3.mean())}** von {len(other)}.")
+    # Zusatz, wenn der Unterschied Zufall sein kann
+    chance = might_be_chance(high.reachedZone3.sum(), len(high), other.reachedZone3.sum(), len(other))
+    return sentence + (CHANCE_NOTE if chance else "")
