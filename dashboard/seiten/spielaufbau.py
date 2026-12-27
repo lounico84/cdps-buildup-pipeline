@@ -8,7 +8,7 @@ from src.config import MIN_PASSES, POSSESSION_MIN_PASSES
 from src.events.possession import add_control
 from src.helpers import percent_text
 from src.metrics.insights import patience_sentence, phase_sentence, side_sentence
-from src.metrics.routes import exit_by_action, total_over_matches, zone3_by_action
+from src.metrics.routes import total_over_matches
 from src.metrics.season import start_type_table
 from src.visualization.buildup import plot_side_panel
 from src.visualization.charts import plot_attempts
@@ -27,12 +27,14 @@ def control_for(folder_name: str, match_id: int | None, _events: pd.DataFrame, _
     return add_control(_events, _sequences)
 
 
-# Daten aus der Seitenleiste (app.py), mit Spalte zone1Outcome für den kontrollierten Aufbau
+# Daten aus der Seitenleiste (app.py), mit Spalte zone1Outcome für den kontrollierten Aufbau.
+# Nur Ballbesitze ab Zone 1, damit alles auf der Seite dieselbe Grundlage hat (auch von Zone 2 in Zone 3)
 squad = st.session_state.squad
 sequences = control_for(st.session_state.folder_name, st.session_state.match_id, st.session_state.events,
                         st.session_state.sequences)
+sequences = sequences[sequences.startZone == 1]
 
-# Frage und Vergleich Offensiv gegenüber Transition (immer mit allen Ballbesitzen)
+# Frage und Vergleich Offensiv gegenüber Transition (immer mit beiden Phasen, vor dem Schalter)
 st.header("Wie kommen wir raus aus Zone 1 und in Zone 3?")
 st.markdown(phase_sentence(sequences, squad))
 
@@ -42,7 +44,7 @@ if choice != "Alle":
     sequences = sequences[sequences.phase == PHASES[choice]]
 
 # Kennzahl: Anteil der eigenen Ballbesitze ab Zone 1 mit kontrolliertem Aufbau
-own_zone1 = sequences[(sequences.squadName == squad) & (sequences.startZone == 1)]
+own_zone1 = sequences[sequences.squadName == squad]
 controlled = own_zone1.zone1Outcome == "Kontrollierter Aufbau"
 st.metric("Kontrollierter Aufbau", percent_text(controlled.mean()),
           help=f"{controlled.sum()} von {len(own_zone1)} Ballbesitzen ab Zone 1. Kontrolliert heisst: in Zone 2 "
@@ -53,16 +55,15 @@ if own_zone1.empty:
     st.stop()
 
 # Nebeneinander: mit welcher Aktion raus aus Zone 1 und von Zone 2 in Zone 3 (nur unsere Mannschaft)
-own = sequences[sequences.squadName == squad]
-exits = total_over_matches(exit_by_action(own), "Aktion")
-entries = total_over_matches(zone3_by_action(own), "Aktion")
+in_zone2 = own_zone1[own_zone1.inZone2]
+exits = total_over_matches(own_zone1, "exitCategory", "exitSuccess")
+entries = total_over_matches(in_zone2, "zone3EntryCategory", "zone3EntrySuccess")
+colors = "blau = klappt, hellgrau = klappt nicht"
 left, right = st.columns(2)
-show_chart(plot_attempts(exits, "Kein Versuch nach vorne", "Raus aus Zone 1",
-                         f"{exits.Ballbesitze.sum()} Ballbesitze ab Zone 1<br>blau = klappt, hellgrau = klappt nicht"),
-           left)
-show_chart(plot_attempts(entries, "Kein Versuch in Zone 3", "Von Zone 2 in Zone 3",
-                         f"{entries.Ballbesitze.sum()} Ballbesitze mit Ball in Zone 2<br>"
-                         "blau = klappt, hellgrau = klappt nicht"), right)
+show_chart(plot_attempts(exits, "Raus aus Zone 1", f"{len(own_zone1)} Ballbesitze | "
+                         f"{own_zone1.exitCategory.isna().sum()} ohne Versuch nach vorne<br>{colors}"), left)
+show_chart(plot_attempts(entries, "Von Zone 2 in Zone 3", f"{len(in_zone2)} Ballbesitze | "
+                         f"{in_zone2.zone3EntryCategory.isna().sum()} ohne Versuch in Zone 3<br>{colors}"), right)
 st.caption(f"Balkenlänge = Anzahl Versuche. Quote = Anteil, der klappt, ab {MIN_PASSES} Versuchen.")
 
 # Geduldiger Aufbau: mehr Pässe in Zone 1 vor dem ersten Versuch nach vorne?

@@ -21,6 +21,8 @@ Die Breite des Feldes, immer aus Sicht des Teams mit Ball. **Mitte** ist der Str
 Mittelachse, das entspricht der Impect-Bahn `CENTER`. Halbraum und Flügel zählen zusammen als **links** bzw. **rechts**.
 
 In den Grafiken „Raus aus Zone 1“ und „Von Zone 2 in Zone 3“ zählt die Seite, auf der der Versuch startet.
+Beide zählen nur Ballbesitze ab Zone 1. „Von Zone 2 in Zone 3“ sind davon die Ballbesitze, die den Ball in Zone 2
+haben. So hat alles auf der Seite Spielaufbau dieselbe Grundlage.
 Die Pfeildicke zeigt den Anteil der Versuche über diese Seite. **klappen** heisst: der Versuch kommt an.
 **danach in Zone 3** heisst: der Ballbesitz erreicht später noch Zone 3.
 
