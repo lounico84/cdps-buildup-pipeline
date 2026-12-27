@@ -1,34 +1,26 @@
-"""Kennzahlen für den Trainer: wir gegenüber den Gegnern, Verlauf über die Saison, Starttyp und Gegnerdruck."""
+"""Kennzahlen für den Trainer: unser Weg von Zone 1 nach vorne, Verlauf über die Saison, Starttyp und Gegnerdruck."""
 
 import numpy as np
 import pandas as pd
 
 from src.config import START_TYPE_ORDER
-from src.metrics.scenes import match_labels, pressured_losses
+from src.metrics.scenes import match_labels
 
-# Namen der zwei Seiten im Vergleich
+# Namen der zwei Seiten in der Tabelle zum Starttyp
 US, THEM = "wir", "Gegner"
 
 
-def team_rates(sequences: pd.DataFrame, squad: str) -> dict[str, dict]:
-    """Pro Seite (wir / Gegner): Ballbesitze ab Zone 1, Anteil Zone 2 und 3, Ballverluste in Zone 1 unter Druck.
-
-    Anteile sind 0-1 (NaN ohne Ballbesitze), Ballverluste als Anzahl und pro Spiel.
-    """
-    rates = {}
-    for side, data in [(US, sequences[sequences.squadName == squad]), (THEM, sequences[sequences.squadName != squad])]:
-        zone1 = data[data.startZone == 1]
-        games = max(data.matchId.nunique(), 1)
-        losses = int(pressured_losses(data).sum())
-        rates[side] = {
-            "n": len(zone1),
-            "zone2": zone1.reachedZone2.mean() if len(zone1) else np.nan,
-            "zone3": zone1.reachedZone3.mean() if len(zone1) else np.nan,
-            "losses": losses,
-            "games": games,
-            "losses_per_game": losses / games,
-        }
-    return rates
+def team_rates(sequences: pd.DataFrame, squad: str) -> dict:
+    """Unsere Ballbesitze ab Zone 1: Anzahl, wie viele Zone 2 und Zone 3 erreichen, und Anteile 0-1 (NaN ohne Daten)."""
+    zone1 = sequences[(sequences.squadName == squad) & (sequences.startZone == 1)]
+    n, zone2, zone3 = len(zone1), int(zone1.reachedZone2.sum()), int(zone1.reachedZone3.sum())
+    return {
+        "n": n,
+        "zone2_n": zone2,
+        "zone3_n": zone3,
+        "zone2": zone2 / n if n else np.nan,
+        "zone3": zone3 / n if n else np.nan,
+    }
 
 
 def season_table(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str) -> pd.DataFrame:

@@ -1,41 +1,47 @@
-"""Übersicht: Wie oft kommen wir von Zone 1 nach vorne, verglichen mit dem Gegner? Nur drei Kennzahlen."""
+"""Übersicht: Wie oft kommen wir von Zone 1 nach vorne? Ein Satz, zwei Kennzahlen und ein Trichter."""
 
 import pandas as pd
 import streamlit as st
 
+from dashboard.blocks import show_chart
 from src.helpers import percent_text
-from src.metrics.season import THEM, US, team_rates
+from src.metrics.insights import overview_sentence
+from src.metrics.season import team_rates
+from src.visualization.charts import plot_funnel
 
-# Daten aus der Seitenleiste (app.py)
-rates = team_rates(st.session_state.sequences, st.session_state.squad)
-us, them = rates[US], rates[THEM]
+# Daten aus der Seitenleiste (app.py): gewählte Spiele und ganze Saison
+squad = st.session_state.squad
+rates = team_rates(st.session_state.sequences, squad)
+season = team_rates(st.session_state.season, squad)
+single_match = st.session_state.match_id is not None
+# Text unter dem Pfeil, nur bei einem einzelnen Spiel
+delta_text = "Prozentpunkte zum Saisonschnitt" if single_match else None
 
 
-def difference(ours: float, theirs: float, digits: int = 0, factor: float = 100) -> float | None:
-    """Unterschied zum Gegner als Zahl für st.metric (None ohne Daten). Bei 0 zeigt Streamlit keinen Pfeil."""
-    if pd.isna(ours) or pd.isna(theirs):
+def difference(ours: float, season_value: float) -> int | None:
+    """Unterschied zum Saisonschnitt in Prozentpunkten, nur bei einem einzelnen Spiel (sonst kein Pfeil)."""
+    if not single_match or pd.isna(ours) or pd.isna(season_value):
         return None
-    change = (ours - theirs) * factor
-    if digits == 0:
-        return round(change)  # ganze Zahl, z. B. 4 statt 4.0
-    return round(change, digits)
+    return round((ours - season_value) * 100)
 
 
-# Frage und drei Kennzahlen mit Unterschied zum Gegner (bei Ballverlusten ist weniger besser)
+# Frage und Antwort
 st.header("Wie oft kommen wir von Zone 1 nach vorne?")
-col1, col2, col3 = st.columns(3)
-col1.metric("Zone 2 erreicht", percent_text(us["zone2"]), delta=difference(us["zone2"], them["zone2"]),
-            delta_description="Prozentpunkte zum Gegner",
-            help=f"Von {us['n']} Ballbesitzen ab Zone 1. Gegner: {percent_text(them['zone2'])} von {them['n']}.")
-col2.metric("Zone 3 erreicht", percent_text(us["zone3"]), delta=difference(us["zone3"], them["zone3"]),
-            delta_description="Prozentpunkte zum Gegner",
-            help=f"Von {us['n']} Ballbesitzen ab Zone 1. Gegner: {percent_text(them['zone3'])} von {them['n']}.")
-col3.metric("Ballverluste in Zone 1 unter Druck", f"{us['losses_per_game']:.1f} pro Spiel",
-            delta=difference(us["losses_per_game"], them["losses_per_game"], digits=1, factor=1),
-            delta_description="zum Gegner", delta_color="inverse",
-            help=f"{us['losses']} Ballverluste in {us['games']} Spiel{'en' if us['games'] != 1 else ''}. "
-                 f"Gegner: {them['losses_per_game']:.1f} pro Spiel.")
+st.markdown(overview_sentence(rates))
+if rates["n"] == 0:
+    st.info("Keine Ballbesitze ab Zone 1.")
+    st.stop()
 
-# Ein Satz darunter, ohne Zahlen
-st.caption("Gezählt werden Ballbesitze, die in Zone 1 (eigenes Drittel) beginnen. Der Pfeil zeigt den Unterschied "
-           "zum Gegner.")
+# Zwei Kennzahlen, Anzahl im Fragezeichen, bei einem Spiel mit Unterschied zum Saisonschnitt
+col1, col2 = st.columns(2)
+col1.metric("Zone 2 erreicht", percent_text(rates["zone2"]), delta=difference(rates["zone2"], season["zone2"]),
+            delta_description=delta_text,
+            help=f"{rates['zone2_n']} von {rates['n']} Ballbesitzen ab Zone 1.")
+col2.metric("Zone 3 erreicht", percent_text(rates["zone3"]), delta=difference(rates["zone3"], season["zone3"]),
+            delta_description=delta_text,
+            help=f"{rates['zone3_n']} von {rates['n']} Ballbesitzen ab Zone 1.")
+
+# Trichter: wie viele kommen wie weit?
+show_chart(plot_funnel(rates, squad))
+st.caption("Gezählt werden Ballbesitze, die in Zone 1 (eigenes Drittel) beginnen. Bei einem einzelnen Spiel zeigt "
+           "der Pfeil den Unterschied zum Saisonschnitt.")

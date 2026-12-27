@@ -35,13 +35,13 @@ Unter dem Titel steht in einer grauen Zeile, was gerade gezeigt wird (Mannschaft
 gewählte Spiel mit Ort und Resultat).
 Jede Trainer-Seite beginnt mit einer Frage und einer Antwort in einem Satz, darunter höchstens drei Kennzahlen,
 eine Hauptgrafik, höchstens zwei Grafiken nebeneinander und die Zahlen als Tabelle zum Aufklappen.
-Die Übersicht zeigt nur die drei Kennzahlen. Die Anzahl (n) steht im Fragezeichen neben jeder Kennzahl.
+Die Übersicht zeigt einen Satz, zwei Kennzahlen und einen Trichter. Die Anzahl (n) steht im Fragezeichen neben jeder Kennzahl.
 Farben: wir blau, Gegner grau, Druck orange, grün und rot nur für gut und schlecht
 (Regel in `src/visualization/style.py`).
 
 | Seite | Gruppe | Inhalt |
 |---|---|---|
-| Übersicht | Trainer | Drei Kennzahlen im Vergleich zum Gegner |
+| Übersicht | Trainer | Zone 2 und Zone 3 erreicht als Satz und Kennzahlen (bei einem Spiel mit Unterschied zum Saisonschnitt), Trichter Start in Zone 1, Zone 2, Zone 3 |
 | Saisonverlauf | Trainer | Zone 2 und Zone 3 erreicht pro Spiel, mit Resultat |
 | Gegnerdruck | Trainer | Wo wir unter Druck kommen, Druckhöhe pro Gegner, Vergleich hohes Pressing |
 | Spielaufbau | Trainer | Nur Ballbesitze ab Zone 1, auch von Zone 2 in Zone 3: Offensiv gegenüber Transition als Satz, Schalter Alle, Offensiv, Transition, Kennzahl kontrollierter Aufbau, Versuche pro Aktion raus aus Zone 1 und von Zone 2 in Zone 3, Satz zum geduldigen Aufbau, Seiten aus Zone 1 und von Zone 2 in Zone 3, Starttyp als Tabelle |

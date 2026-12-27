@@ -28,6 +28,16 @@ def percent(series: pd.Series) -> float:
     return float(series.dropna().astype(float).mean() * 100)
 
 
+# ---------- Übersicht ----------
+
+def overview_sentence(rates: dict) -> str:
+    """Satz: Wie viele unserer Ballbesitze ab Zone 1 kommen in Zone 2 oder weiter und bis Zone 3? Erwartet team_rates()."""
+    if rates["n"] < MIN_COUNT:
+        return f"Für eine Aussage gibt es zu wenige Ballbesitze ab Zone 1: {rates['n']}, nötig sind {MIN_COUNT}."
+    return (f"Von {rates['n']} Ballbesitzen ab Zone 1 kommen **{share(rates['zone2'])}** in Zone 2 oder weiter und "
+            f"**{share(rates['zone3'])}** bis Zone 3.")
+
+
 # ---------- Spielaufbau ----------
 
 def phase_sentence(sequences: pd.DataFrame, squad: str) -> str:

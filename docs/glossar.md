@@ -112,5 +112,5 @@ Bei den Kennzahlen oben auf einer Seite steht die Anzahl im Fragezeichen neben d
 
 ## Pfeil bei den Kennzahlen
 
-Zeigt auf der Übersicht den Unterschied zum Gegner in Prozentpunkten. Grün = besser, rot =
-schlechter, grau ohne Pfeil = gleich. Bei Ballverlusten ist weniger besser, darum ist dort ein Pfeil nach unten grün.
+Zeigt auf der Übersicht bei einem einzelnen Spiel den Unterschied zum Saisonschnitt in Prozentpunkten. Grün = besser,
+rot = schlechter, grau ohne Pfeil = gleich. Bei „Alle Spiele“ gibt es keinen Pfeil.

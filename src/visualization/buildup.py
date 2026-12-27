@@ -86,7 +86,8 @@ def plot_side_panel(sequences: pd.DataFrame, squad: str, step: str) -> go.Figure
     fig = pitch_figure()
     add_zone_lines(fig)
     add_teams(fig, squad, opponent_name(sequences, squad))
-    info = f"{len(data)} Ballbesitze | {int(data[side_col].isna().sum())} {missing} | Spielrichtung →"
+    # "ohne Versuch" auf eigener Zeile, damit in schmalen Spalten nichts abgeschnitten wird
+    info = f"{len(data)} Ballbesitze | Spielrichtung →<br>{int(data[side_col].isna().sum())} {missing}"
     apply_layout(fig, title, info, HALF_PITCH_HEIGHT)
 
     # Seiten mit feinen Linien trennen (beschriftet wird die Seite direkt im Text beim Pfeil)

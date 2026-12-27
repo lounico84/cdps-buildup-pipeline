@@ -5,9 +5,9 @@ import pytest
 
 from src.config import HIGH_PRESS_METRES, MIN_PASSES
 from src.helpers import direction_text, percent_text
-from src.metrics.insights import high_press_sentence, season_sentence
+from src.metrics.insights import high_press_sentence, overview_sentence, season_sentence
 from src.metrics.scenes import DANGER, LOSS_ZONE1, SCENE_TYPES, ZONE3_SHOT, scene_list
-from src.metrics.season import THEM, US, season_table, team_rates
+from src.metrics.season import season_table, team_rates
 
 MATCHES = pd.DataFrame({"Spiel": [1, 2], "Datum": ["2026-08-01", "2026-08-08"], "Gegner": ["Team B", "Team C"],
                         "Ort": ["Heim", "Auswärts"], "Resultat": ["1:0", "0:2"], "Ausgang": ["Sieg", "Niederlage"]})
@@ -22,18 +22,26 @@ def sequence(**values) -> dict:
     return {**base, **values}
 
 
-def test_team_rates_us_against_opponent():
-    """Anteil Zone 2 / Zone 3 und Ballverluste in Zone 1 unter Druck, getrennt für uns und den Gegner."""
+def test_team_rates_only_our_zone1():
+    """Nur unsere Ballbesitze ab Zone 1: Anzahl und Anteil Zone 2 und Zone 3. Gegner und Start in Zone 2 zählen nicht."""
     sequences = pd.DataFrame([
         sequence(reachedZone2=True, reachedZone3=True),
         sequence(sequenceIndex=2, reachedZone2=True),
-        sequence(sequenceIndex=3, endsWithLoss=True, lastUnderPressure=True),
-        sequence(sequenceIndex=4, squadName="Team B"),
+        sequence(sequenceIndex=3),
+        sequence(sequenceIndex=4, squadName="Team B", reachedZone2=True),
+        sequence(sequenceIndex=5, startZone=2, reachedZone2=True),
     ])
     rates = team_rates(sequences, "Team A")
-    assert rates[US]["n"] == 3 and rates[US]["zone2"] == pytest.approx(2 / 3) and rates[US]["zone3"] == pytest.approx(1 / 3)
-    assert rates[US]["losses"] == 1 and rates[US]["losses_per_game"] == 1
-    assert rates[THEM]["n"] == 1 and rates[THEM]["zone3"] == 0
+    assert (rates["n"], rates["zone2_n"], rates["zone3_n"]) == (3, 2, 1)
+    assert rates["zone2"] == pytest.approx(2 / 3) and rates["zone3"] == pytest.approx(1 / 3)
+
+
+def test_overview_sentence_shares_and_hint():
+    """Der Satz nennt die Anzahl und beide Anteile, bei zu wenigen Ballbesitzen nur einen Hinweis."""
+    rates = {"n": 703, "zone2_n": 412, "zone3_n": 177, "zone2": 412 / 703, "zone3": 177 / 703}
+    assert overview_sentence(rates) == ("Von 703 Ballbesitzen ab Zone 1 kommen **59\u00a0%** in Zone 2 oder weiter "
+                                        "und **25\u00a0%** bis Zone 3.")
+    assert "zu wenige" in overview_sentence({**rates, "n": MIN_PASSES - 1})
 
 
 def test_season_table_one_row_per_match():

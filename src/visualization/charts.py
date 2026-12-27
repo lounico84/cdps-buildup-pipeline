@@ -1,4 +1,5 @@
-"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Versuche pro Aktion, Erfolg nach Druck."""
+"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Trichter von Zone 1 nach vorne,
+Versuche pro Aktion, Erfolg nach Druck."""
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -66,6 +67,28 @@ def plot_match_bars(table: pd.DataFrame, column: str, title: str, info: str, uni
     # ticksuffix: etwas Abstand zwischen Beschriftung und Balken
     fig.update_layout(bargap=0.3, yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "),
                       xaxis=dict(showgrid=True, gridcolor=GRID, ticksuffix=unit, rangemode="tozero"))
+    return fig
+
+
+def plot_funnel(rates: dict, squad: str) -> go.Figure:
+    """Trichter: Start in Zone 1, Zone 2 erreicht, Zone 3 erreicht als liegende Balken mit gleichem Anfang links.
+
+    Am Balken Anzahl und Anteil an allen Ballbesitzen ab Zone 1. Erwartet team_rates().
+    """
+    labels = ["Start in Zone 1", "Zone 2 erreicht", "Zone 3 erreicht"]
+    counts = [rates["n"], rates["zone2_n"], rates["zone3_n"]]
+    texts = [f"{c} | {c / rates['n'] * 100:.0f} %" if rates["n"] else str(c) for c in counts]
+
+    fig = go.Figure(go.Bar(
+        y=labels, x=counts, orientation="h", marker=dict(color=BLUE, cornerradius=4),
+        text=texts, textposition="outside", textfont=dict(color=INK_SECONDARY, size=12), cliponaxis=False,
+        hovertemplate="%{y}<br>%{x} Ballbesitze<extra></extra>",
+    ))
+    apply_layout(fig, "Von Zone 1 nach vorne", f"{squad} | Ballbesitze ab Zone 1 | Anteil an allen ab Zone 1",
+                 bar_height(len(labels)), right=90)
+    fig.update_layout(bargap=0.3, showlegend=False,
+                      xaxis=dict(showgrid=True, gridcolor=GRID, rangemode="tozero"),
+                      yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "))
     return fig
 
 

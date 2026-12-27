@@ -26,4 +26,4 @@ Die Werte in Klammern beziehen sich auf die FC St. Gallen U21, Saison 26/27 (12 
 
 - Das Grün für Knöpfe und Regler (`#00843d` in `.streamlit/config.toml`) ist dem Vereinsgrün nur angenähert.
   Welchen Farbcode verwendet der FC St. Gallen?
-- Die Übersicht zeigt drei Kennzahlen im Vergleich zum Gegner. Sind das die drei, die der Trainer zuerst sehen will?
+- Die Übersicht zeigt zwei Kennzahlen: Zone 2 und Zone 3 erreicht. Sind das die zwei, die der Trainer zuerst sehen will?

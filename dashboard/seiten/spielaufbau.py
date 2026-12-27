@@ -60,9 +60,10 @@ exits = total_over_matches(own_zone1, "exitCategory", "exitSuccess")
 entries = total_over_matches(in_zone2, "zone3EntryCategory", "zone3EntrySuccess")
 colors = "blau = klappt, hellgrau = klappt nicht"
 left, right = st.columns(2)
-show_chart(plot_attempts(exits, "Raus aus Zone 1", f"{len(own_zone1)} Ballbesitze | "
+# "ohne Versuch" auf eigener Zeile, damit in den schmalen Spalten nichts abgeschnitten wird
+show_chart(plot_attempts(exits, "Raus aus Zone 1", f"{len(own_zone1)} Ballbesitze<br>"
                          f"{own_zone1.exitCategory.isna().sum()} ohne Versuch nach vorne<br>{colors}"), left)
-show_chart(plot_attempts(entries, "Von Zone 2 in Zone 3", f"{len(in_zone2)} Ballbesitze | "
+show_chart(plot_attempts(entries, "Von Zone 2 in Zone 3", f"{len(in_zone2)} Ballbesitze<br>"
                          f"{in_zone2.zone3EntryCategory.isna().sum()} ohne Versuch in Zone 3<br>{colors}"), right)
 st.caption(f"Balkenlänge = Anzahl Versuche. Quote = Anteil, der klappt, ab {MIN_PASSES} Versuchen.")
 
