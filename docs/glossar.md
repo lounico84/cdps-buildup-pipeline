@@ -45,6 +45,11 @@ Dazu zählen auch ein Ball ins Aus und ein eigenes Foul.
 **Gefährlicher Ballverlust**: Ein Ballverlust, nach dem der Gegner in seinem Ballbesitz bis Zone 3 kommt oder
 abschliesst. In der Szenenliste nur in Zone 1 oder 2 und unter Druck.
 
+**Szenenliste**: Zuerst kommen unsere Ballbesitze **von Zone 1 bis Zone 3**, dann gefährliche Ballverluste, dann
+Ballverluste unter Druck in Zone 1. Passt ein Ballbesitz zu mehreren Arten, zählt die erste. Bei Zone 1 bis Zone 3
+steht das Ergebnis: **Abschluss**, **Ballverlust** oder **Unterbruch** (weder noch, z. B. eigener Einwurf danach).
+**Erster Versuch** ist der erste Pass oder das erste Dribbling aus Zone 1 nach vorne.
+
 ## Passlänge
 
 - **Kurzer Pass**: unter 15 m

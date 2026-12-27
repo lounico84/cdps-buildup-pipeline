@@ -46,7 +46,7 @@ Farben: wir blau, Gegner grau, Druck orange, grün und rot nur für gut und schl
 | Gegnerdruck | Trainer | Wo wir unter Druck kommen, Vergleich hohes Pressing, wann der erste Druck kommt, Druckhöhe pro Gegner |
 | Spielaufbau | Trainer | Nur Ballbesitze ab Zone 1, auch von Zone 2 in Zone 3: Offensiv gegenüber Transition als Satz, Schalter Alle, Offensiv, Transition, Kennzahl kontrollierter Aufbau, Versuche pro Aktion raus aus Zone 1 und von Zone 2 in Zone 3, Satz zum geduldigen Aufbau, Seiten aus Zone 1 und von Zone 2 in Zone 3, Starttyp als Tabelle |
 | Pässe | Trainer | Pässe aus Zone 1, 2 oder 3: wo sie enden und wie viele ankommen, Filter Passrichtung, Passströme, alle Pässe als Pfeile, Erfolg nach Druck auf den Passgeber und auf den Empfänger |
-| Szenen | Trainer, Video | Gefährliche Ballverluste und Wege von Zone 1 bis zum Abschluss mit Minute, als CSV |
+| Szenen | Trainer, Video | Wege von Zone 1 bis Zone 3 mit Ergebnis und erstem Versuch, gefährliche Ballverluste, mit Minute, als CSV |
 | Definitionen und Glossar | Hilfe | Alle Begriffe und alle Werte aus `src/config.py` |
 
 Begriffe: [docs/glossar.md](docs/glossar.md). Offene Definitionen: [docs/abstimmung.md](docs/abstimmung.md).

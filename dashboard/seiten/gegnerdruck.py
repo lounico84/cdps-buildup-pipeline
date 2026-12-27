@@ -32,7 +32,8 @@ if table.empty:
 left, right = st.columns(2)
 show_chart(plot_match_bars(
     table, "median", "Wie hoch presst der Gegner?",
-    f"Median in Metern vom eigenen Tor<br>Strich bei {HIGH_PRESS_METRES:g} m: kürzere Balken = hohes Pressing", " m",
+    # Kurze Zeilen, damit in der schmalen Spalte nichts abgeschnitten wird
+    f"Median in Metern vom eigenen Tor<br>Strich bei {HIGH_PRESS_METRES:g} m<br>kürzere Balken = hohes Pressing", " m",
     HIGH_PRESS_METRES), left)
 show_chart(plot_pressure_time(pressure_time_table(base), len(base)), right)
 st.caption("Erster Druck: ohne Ballbesitze nach Ballgewinn, weil dort schon die Balleroberung als Druck zählt. "

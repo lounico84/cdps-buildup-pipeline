@@ -1,4 +1,4 @@
-"""Szenen zum Anschauen im Video: gefährliche Ballverluste und Wege von Zone 1 bis zum Abschluss."""
+"""Szenen zum Anschauen im Video: Wege von Zone 1 bis Zone 3 und gefährliche Ballverluste."""
 
 import pandas as pd
 
@@ -25,15 +25,15 @@ ACTION_NAMES = {
     "GK_SAVE": "Torhüter-Parade",
 }
 
-# Arten von Szenen (Filter im Dashboard), die ersten zwei sind vorgewählt
+# Arten von Szenen (Filter im Dashboard), nur die erste ist vorgewählt
+ZONE3 = "Von Zone 1 bis Zone 3"
 DANGER = "Gefährlicher Ballverlust"
-ZONE3_SHOT = "Von Zone 1 bis Zone 3 mit Abschluss"
 LOSS_ZONE1 = "Ballverlust unter Druck in Zone 1"
-SCENE_TYPES = [DANGER, ZONE3_SHOT, LOSS_ZONE1]
-DEFAULT_SCENES = [DANGER, ZONE3_SHOT]
+SCENE_TYPES = [ZONE3, DANGER, LOSS_ZONE1]
+DEFAULT_SCENES = [ZONE3]
 
-COLUMNS = ["Szene", "Spiel", "Halbzeit", "Minute", "Start des Ballbesitzes", "Spieler", "Aktion", "Zone", "Druck",
-           "Ergebnis"]
+COLUMNS = ["Szene", "Spiel", "Halbzeit", "Minute", "Start des Ballbesitzes", "Erster Versuch", "Spieler", "Aktion",
+           "Zone", "Druck", "Ergebnis"]
 
 
 def pressured_losses(sequences: pd.DataFrame, zones: tuple[int, ...] = (1,)) -> pd.Series:
@@ -52,21 +52,24 @@ def scenes_of_type(own: pd.DataFrame, scene: str) -> pd.DataFrame:
 
     Ballverluste: Minute = Ende des Ballbesitzes. Zone 1 bis Zone 3: Minute = Start des Ballbesitzes.
     """
+    # Zone 1 bis Zone 3: Ergebnis Abschluss, sonst Ballverlust, sonst Unterbruch (z. B. eigener Einwurf danach)
+    if scene == ZONE3:
+        rows = own[(own.startZone == 1) & own.reachedZone3]
+        result = rows.hasShot.map({True: "Abschluss", False: "Ballverlust"}).where(
+            rows.hasShot | rows.endsWithLoss, "Unterbruch")
+        return rows.assign(Szene=scene, Halbzeit=rows.startPeriod, Minute=rows.startMinute, Ergebnis=result)
+
+    # Ballverluste: gefährlich (Zone 1 oder 2 mit Gegnerabschluss) oder unter Druck in Zone 1
     if scene == DANGER:
         rows = own[own.dangerousLoss & pressured_losses(own, tuple(SCENE_LOSS_ZONES))]
-    elif scene == LOSS_ZONE1:
-        rows = own[pressured_losses(own, (1,))]
     else:
-        rows = own[(own.startZone == 1) & own.reachedZone3 & own.hasShot]
-
-    if scene == ZONE3_SHOT:
-        return rows.assign(Szene=scene, Halbzeit=rows.startPeriod, Minute=rows.startMinute, Ergebnis="Abschluss")
+        rows = own[pressured_losses(own, (1,))]
     return rows.assign(Szene=scene, Halbzeit=rows.endPeriod, Minute=rows.endMinute, Ergebnis="Ballverlust")
 
 
 def scene_list(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str, types: list[str]) -> pd.DataFrame:
     """Eine Zeile pro Szene, sortiert nach Spiel und Minute. Passt ein Ballbesitz zu mehreren gewählten Arten,
-    zählt die erste in SCENE_TYPES (z. B. gefährlicher Ballverlust vor Ballverlust in Zone 1)."""
+    zählt die erste in SCENE_TYPES (z. B. Zone 1 bis Zone 3 vor gefährlichem Ballverlust)."""
     own = sequences[sequences.squadName == squad]
 
     # Gewählte Arten der Reihe nach, jeder Ballbesitz nur einmal
@@ -82,7 +85,9 @@ def scene_list(sequences: pd.DataFrame, matches: pd.DataFrame, squad: str, types
     order = {match: i for i, match in enumerate(labels)}
     scenes = scenes.assign(
         Spiel=scenes.matchId.map(labels),
-        **{"Start des Ballbesitzes": pd.Categorical(scenes.startType, START_TYPE_ORDER)},
+        **{"Start des Ballbesitzes": pd.Categorical(scenes.startType, START_TYPE_ORDER),
+           # Erster Versuch aus Zone 1 nach vorne (leer ohne Versuch)
+           "Erster Versuch": scenes.exitCategory},
         Spieler=scenes.lastPlayer,
         Aktion=scenes.lastAction.map(ACTION_NAMES).fillna(scenes.lastAction),
         Zone=scenes.lastZone,

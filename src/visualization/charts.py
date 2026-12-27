@@ -66,7 +66,9 @@ def plot_match_bars(table: pd.DataFrame, column: str, title: str, info: str, uni
     apply_layout(fig, title, info, bar_height(len(table)))
     # ticksuffix: etwas Abstand zwischen Beschriftung und Balken
     fig.update_layout(bargap=0.3, yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "),
-                      xaxis=dict(showgrid=True, gridcolor=GRID, ticksuffix=unit, rangemode="tozero"))
+                      # Wenige Zahlen ohne Einheit (die steht im Untertitel), damit sie im schmalen Diagramm
+                      # waagrecht bleiben und sich nicht überlappen
+                      xaxis=dict(showgrid=True, gridcolor=GRID, rangemode="tozero", nticks=3, tickangle=0))
     return fig
 
 
