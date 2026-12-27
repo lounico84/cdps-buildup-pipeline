@@ -87,6 +87,8 @@ def summarise_sequence(own: pd.DataFrame) -> dict:
         "pressured": pressure is not None,
         "firstPressureZone": pressure.startZone if pressure is not None else pd.NA,
         "firstPressureMetres": pressure.metresFromOwnGoal if pressure is not None else float("nan"),
+        # Wann entsteht der erste Druck? Sekunden vom Start des Ballbesitzes (leer ohne Druck)
+        "firstPressureSec": pressure.gameTimeInSec - first.gameTimeInSec if pressure is not None else float("nan"),
         # Wie und über welche Seite versucht das Team aus Zone 1 rauszukommen, und klappt es?
         "exitCategory": exit_.actionCategory if exit_ is not None else pd.NA,
         "exitSide": exit_.startSide if exit_ is not None else pd.NA,

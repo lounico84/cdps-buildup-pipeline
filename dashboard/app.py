@@ -21,7 +21,8 @@ from src.config import DATA_PROCESSED, DEFAULT_TEAM, MIN_PASSES
 from src.metrics.passes import add_receiver_next_pass
 
 # Spalten, die die aktuelle Pipeline schreibt: fehlen sie, sind die Daten veraltet
-SEQUENCE_COLUMNS = ["inZone2", "exitSide", "zone3EntrySide", "startType", "endsWithLoss", "dangerousLoss", "lastZone"]
+SEQUENCE_COLUMNS = ["inZone2", "exitSide", "zone3EntrySide", "startType", "endsWithLoss", "dangerousLoss", "lastZone",
+                    "firstPressureSec"]
 EVENT_COLUMNS = ["passOutcome", "receptionPressure", "passSuccess"]
 
 

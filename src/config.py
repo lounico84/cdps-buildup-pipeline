@@ -57,6 +57,11 @@ PRESSURE_THRESHOLD = 30
 PRESSURE_BINS = [0, 10, PRESSURE_THRESHOLD, 60, 101]
 PRESSURE_LABELS = ["kein (0)", "wenig (10-20)", "mittel (30-50)", "hoch (60+)"]
 
+# Stufen für die Grafik "Wann kommt der erste Druck?": Sekunden vom Start des Ballbesitzes bis zur ersten eigenen
+# Aktion unter Druck. Untere Grenze gehört zur Stufe, obere nicht
+PRESSURE_TIME_BINS = [0, 5, 10, 20, np.inf]
+PRESSURE_TIME_LABELS = ["unter 5 s", "5 bis 10 s", "10 bis 20 s", "ab 20 s"]
+
 
 # ---------- Pässe ----------
 

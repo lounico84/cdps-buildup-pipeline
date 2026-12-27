@@ -1,5 +1,6 @@
 """Tests für die Ballbesitze: Wie weit kommt ein Ballbesitz ab Zone 1?"""
 
+import pandas as pd
 import pytest
 
 from conftest import make_events
@@ -38,6 +39,17 @@ def test_goal_kick_counts_as_exit_attempt():
     sequence = build_sequences(events).iloc[0]
     assert sequence.exitCategory == "Langer Ball"
     assert sequence.exitDirectToZone3
+
+
+def test_first_pressure_seconds():
+    """Sekunden vom Start des Ballbesitzes bis zur ersten eigenen Aktion unter Druck, leer ohne Druck."""
+    # Aktionen alle 10 Sekunden: erst ohne Druck, dann zweimal unter Druck. Der erste Druck zählt
+    events = prepare_events(make_events({}, {"pressure": PRESSURE_THRESHOLD}, {"pressure": 100.0}))
+    assert build_sequences(events).iloc[0].firstPressureSec == 10
+
+    # Ohne Druck bleibt der Wert leer
+    events = prepare_events(make_events({}, {}))
+    assert pd.isna(build_sequences(events).iloc[0].firstPressureSec)
 
 
 @pytest.mark.parametrize("first_action, start_type", [

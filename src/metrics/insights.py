@@ -138,6 +138,21 @@ def season_sentence(table: pd.DataFrame) -> str:
 
 # ---------- Gegnerdruck ----------
 
+def pressure_time_sentence(base: pd.DataFrame) -> str:
+    """Satz: In wie vielen Ballbesitzen kommen wir unter Druck, und nach wie vielen Sekunden (Median)?
+
+    Erwartet pressure_time_base().
+    """
+    if len(base) < MIN_COUNT:
+        return (f"Für eine Aussage zum ersten Druck gibt es zu wenige Ballbesitze ab Zone 1 ohne Ballgewinn: "
+                f"{len(base)}, nötig sind {MIN_COUNT}.")
+    seconds = base.firstPressureSec.dropna()
+    if seconds.empty:
+        return f"In keinem von {len(base)} Ballbesitzen ab Zone 1 kommen wir unter Druck."
+    return (f"In **{len(seconds)} von {len(base)}** Ballbesitzen ab Zone 1 kommen wir unter Druck, im Median nach "
+            f"**{seconds.median():.1f} Sekunden**.")
+
+
 def high_press_sentence(season: pd.DataFrame, pressure: pd.DataFrame, squad: str) -> str | None:
     """Satz: In den Spielen gegen hoch pressende Gegner kommen X % bis Zone 3, in den anderen Spielen Y %.
 

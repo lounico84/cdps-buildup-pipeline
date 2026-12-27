@@ -1,4 +1,4 @@
-"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Trichter von Zone 1 nach vorne,
+"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, erster Druck, Trichter von Zone 1 nach vorne,
 Versuche pro Aktion, Erfolg nach Druck."""
 
 import pandas as pd
@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 
 from src.config import ACTION_CATEGORIES, MIN_PASSES
 from src.visualization.style import (
-    BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, RESULT_STYLE, SURFACE, apply_layout,
+    BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, OPPONENT, PRESSURE, RESULT_STYLE, SURFACE, apply_layout,
     bar_height,
 )
 
@@ -67,6 +67,29 @@ def plot_match_bars(table: pd.DataFrame, column: str, title: str, info: str, uni
     # ticksuffix: etwas Abstand zwischen Beschriftung und Balken
     fig.update_layout(bargap=0.3, yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "),
                       xaxis=dict(showgrid=True, gridcolor=GRID, ticksuffix=unit, rangemode="tozero"))
+    return fig
+
+
+def plot_pressure_time(table: pd.DataFrame, total: int) -> go.Figure:
+    """Wann kommt der erste Druck? Ein liegender Balken pro Stufe in Orange, "Kein Druck" grau zuunterst.
+
+    Am Balken Anzahl und Anteil. total: Anzahl Ballbesitze (für den Untertitel). Erwartet pressure_time_table().
+    """
+    colors = [PRESSURE] * (len(table) - 1) + [OPPONENT]
+    fig = go.Figure(go.Bar(
+        y=table.Stufe, x=table.n, orientation="h", marker=dict(color=colors, cornerradius=4),
+        text=[f"{n} | {a:.0f} %" for n, a in zip(table.n, table["Anteil (%)"])], textposition="outside",
+        textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
+        hovertemplate="%{y}<br>%{x} Ballbesitze<extra></extra>",
+    ))
+    apply_layout(fig, "Wann kommt der erste Druck?",
+                 # Drei kurze Zeilen, damit in der schmalen Spalte nichts abgeschnitten wird
+                 f"{total} Ballbesitze ab Zone 1<br>ohne Ballgewinn<br>Sekunden bis zum ersten Druck",
+                 bar_height(len(table)), right=90)
+    fig.update_layout(bargap=0.3, showlegend=False,
+                      # Wenige Zahlen auf der Achse, damit sie im schmalen Diagramm waagrecht bleiben
+                      xaxis=dict(showgrid=True, gridcolor=GRID, rangemode="tozero", nticks=4, tickangle=0),
+                      yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "))
     return fig
 
 

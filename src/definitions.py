@@ -25,6 +25,8 @@ def definitions_table() -> pd.DataFrame:
         ("Druck", "PRESSURE_THRESHOLD", config.PRESSURE_THRESHOLD,
          "Ab diesem Impect-Druck (0 bis 100) gilt eine Aktion als unter Druck."),
         ("Druck", "PRESSURE_BINS", config.PRESSURE_BINS, "Stufen für die Grafiken Erfolg nach Druck."),
+        ("Druck", "PRESSURE_TIME_BINS", config.PRESSURE_TIME_BINS,
+         "Stufen in Sekunden für die Grafik Wann kommt der erste Druck? (vom Start des Ballbesitzes)."),
         ("Gegnerdruck", "HIGH_PRESS_METRES", config.HIGH_PRESS_METRES,
          "Ein Gegner presst hoch, wenn er uns im Median näher als so viele Meter am eigenen Tor unter Druck setzt."),
         ("Pässe", "SHORT_PASS_MAX", config.SHORT_PASS_MAX, "Pässe unter so vielen Metern sind kurze Pässe."),

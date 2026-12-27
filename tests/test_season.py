@@ -5,9 +5,9 @@ import pytest
 
 from src.config import HIGH_PRESS_METRES, MIN_PASSES
 from src.helpers import direction_text, percent_text
-from src.metrics.insights import high_press_sentence, overview_sentence, season_sentence
+from src.metrics.insights import high_press_sentence, overview_sentence, pressure_time_sentence, season_sentence
 from src.metrics.scenes import DANGER, LOSS_ZONE1, SCENE_TYPES, ZONE3_SHOT, scene_list
-from src.metrics.season import season_table, team_rates
+from src.metrics.season import pressure_time_base, pressure_time_table, season_table, team_rates
 
 MATCHES = pd.DataFrame({"Spiel": [1, 2], "Datum": ["2026-08-01", "2026-08-08"], "Gegner": ["Team B", "Team C"],
                         "Ort": ["Heim", "Auswärts"], "Resultat": ["1:0", "0:2"], "Ausgang": ["Sieg", "Niederlage"]})
@@ -89,6 +89,25 @@ def test_high_press_sentence_needs_enough_data():
     sentence = high_press_sentence(many, pressure, "Team A")
     assert "In den 2 Spielen gegen hoch pressende Gegner" in sentence
     assert "**0\u00a0%** von 60 Ballbesitzen" in sentence and "**100\u00a0%** von 60" in sentence
+
+
+def test_pressure_time_sentence_and_table():
+    """Erster Druck: ohne Start nach Ballgewinn, Satz mit Anzahl und Median, Tabelle mit Stufen und "Kein Druck"."""
+    sequences = pd.DataFrame(
+        [sequence(sequenceIndex=i, firstPressureSec=4.0) for i in range(10)]
+        + [sequence(sequenceIndex=10 + i, firstPressureSec=12.0) for i in range(11)]
+        + [sequence(sequenceIndex=30 + i, firstPressureSec=float("nan")) for i in range(9)]
+        # Nach Ballgewinn und Gegner zählen nicht
+        + [sequence(sequenceIndex=50, startType="Nach Ballgewinn", firstPressureSec=1.0),
+           sequence(sequenceIndex=51, squadName="Team B", firstPressureSec=1.0)]
+    )
+    base = pressure_time_base(sequences, "Team A")
+    assert pressure_time_sentence(base) == ("In **21 von 30** Ballbesitzen ab Zone 1 kommen wir unter Druck, im Median "
+                                            "nach **12.0 Sekunden**.")
+    assert pressure_time_table(base).n.tolist() == [10, 0, 11, 0, 9]
+
+    # Zu wenige Ballbesitze: nur ein Hinweis
+    assert "zu wenige" in pressure_time_sentence(base.head(MIN_PASSES - 1))
 
 
 def test_season_sentence_best_and_worst_match():

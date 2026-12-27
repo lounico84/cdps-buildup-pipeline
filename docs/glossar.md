@@ -63,6 +63,10 @@ Ab **30** gilt eine eigene Aktion als **unter Druck**.
 näher am eigenen Tor. **Hohes Pressing**: Der Gegner setzt uns im Median näher als 52.5 m (Mittellinie) am eigenen
 Tor unter Druck.
 
+**Erster Druck**: Sekunden vom Start des Ballbesitzes bis zur ersten eigenen Aktion unter Druck. Gezählt werden
+unsere Ballbesitze ab Zone 1 ohne Start nach Ballgewinn, weil dort schon die Balleroberung als Druck zählt.
+**Kein Druck** heisst: In diesem Ballbesitz kam keine Aktion unter Druck, oft weil der Ball vorher weg war.
+
 ## Kontrollierter Aufbau
 
 Ein Ballbesitz ab Zone 1, der eine weitere Zone nicht nur erreicht, sondern dort **kontrolliert**: Nach der Ankunft

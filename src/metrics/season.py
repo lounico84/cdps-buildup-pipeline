@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from src.config import START_TYPE_ORDER
+from src.config import PRESSURE_TIME_BINS, PRESSURE_TIME_LABELS, START_TYPE_ORDER, START_TYPE_REGAIN
 from src.metrics.scenes import match_labels
 
 # Namen der zwei Seiten in der Tabelle zum Starttyp
@@ -49,14 +49,33 @@ def start_type_table(sequences: pd.DataFrame, squad: str) -> pd.DataFrame:
 
 
 def pressure_by_match(events: pd.DataFrame, matches: pd.DataFrame, squad: str) -> pd.DataFrame:
-    """Pro Spiel: Wo setzt uns der Gegner unter Druck? Anzahl Aktionen unter Druck, Median in Metern vom
-    eigenen Tor und Anteil in Zone 1 (%)."""
+    """Pro Spiel: Wo setzt uns der Gegner unter Druck? Anzahl Aktionen unter Druck und Median in Metern vom eigenen Tor."""
     pressured = events[(events.squadName == squad) & events.underPressure & events.metresFromOwnGoal.notna()]
     per_match = pressured.groupby("matchId").agg(
         n=("metresFromOwnGoal", "size"),
         median=("metresFromOwnGoal", "median"),
-        zone1=("startZone", lambda z: (z == 1).mean() * 100),
     ).rename_axis("Spiel")
     table = matches.set_index("Spiel").join(per_match, how="inner").sort_values("Datum").reset_index()
     table["Label"] = table.Spiel.map(match_labels(matches))
+    return table
+
+
+def pressure_time_base(sequences: pd.DataFrame, squad: str) -> pd.DataFrame:
+    """Grundlage für den ersten Druck: unsere Ballbesitze ab Zone 1, ohne Start nach Ballgewinn.
+
+    Nach einem Ballgewinn zählt schon die Balleroberung als Druck, darum fallen diese Ballbesitze weg.
+    """
+    return sequences[(sequences.squadName == squad) & (sequences.startZone == 1)
+                     & (sequences.startType != START_TYPE_REGAIN)]
+
+
+def pressure_time_table(base: pd.DataFrame) -> pd.DataFrame:
+    """Wann kommt der erste Druck? Anzahl und Anteil (%) pro Stufe in Sekunden, "Kein Druck" zuletzt.
+
+    Erwartet pressure_time_base().
+    """
+    stages = pd.cut(base.firstPressureSec, bins=PRESSURE_TIME_BINS, labels=PRESSURE_TIME_LABELS, right=False)
+    counts = stages.value_counts(sort=False).reindex(PRESSURE_TIME_LABELS).tolist() + [int(base.firstPressureSec.isna().sum())]
+    table = pd.DataFrame({"Stufe": PRESSURE_TIME_LABELS + ["Kein Druck"], "n": counts})
+    table["Anteil (%)"] = table.n / max(len(base), 1) * 100
     return table
