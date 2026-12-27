@@ -127,7 +127,6 @@ def main() -> None:
             st.Page("seiten/szenen.py", title="Szenen"),
         ],
         "Analyse": [
-            st.Page("seiten/spielaufbau_detail.py", title="Spielaufbau im Detail"),
             st.Page("seiten/ballbesitz.py", title="Ballbesitz-Definition"),
             st.Page("seiten/ampel.py", title="Ampel und Passrichtungen"),
             st.Page("seiten/definitionen.py", title="Definitionen und Glossar"),

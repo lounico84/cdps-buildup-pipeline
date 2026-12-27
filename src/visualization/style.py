@@ -43,9 +43,6 @@ FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 # ---------- Farbskalen (immer ein Farbton von hell nach dunkel) ----------
 
-# Blau: je häufiger wir ein Feld bespielen, desto dunkler (Heatmap "Wo spielen wir?")
-BLUES = [[0, SURFACE], [0.25, "#cde2fb"], [0.5, "#5598e7"], [0.75, "#256abf"], [1, DARK_BLUE]]
-
 # Blau: je mehr Pässe, desto dunkler (Passströme). Vier Stufen für die Pfeile, Skala für die Legende
 FLOW_STEPS = ["#cde2fb", "#5598e7", "#256abf", DARK_BLUE]
 FLOW_BLUES = [[0, FLOW_STEPS[0]], [0.5, FLOW_STEPS[1]], [1, FLOW_STEPS[3]]]

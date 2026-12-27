@@ -1,4 +1,4 @@
-"""Zeigt die interaktiven Plotly-Grafiken: grüne Heatmap, Spielaufbau, Seiten, Passpfeile, Passströme und Ampel.
+"""Zeigt die interaktiven Plotly-Grafiken: Seiten, Passpfeile, Passströme und Ampel.
 
 Start aus dem Projektordner: python -m scripts.interaktiv_anschauen
 Die Grafiken werden als HTML-Dateien gespeichert, die Passpfeile werden im Browser geöffnet.
@@ -13,7 +13,7 @@ from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
 from src.metrics.passes import pass_light
 from src.preprocessing.prepare import prepare_events
-from src.visualization.buildup import plot_activity_heatmap, plot_buildup_phase, plot_side_panel
+from src.visualization.buildup import plot_side_panel
 from src.visualization.passes import own_passes, plot_pass_arrows, plot_pass_flows, plot_pass_light
 
 # Spiel aus data/raw wählen (kein Login nötig)
@@ -24,7 +24,7 @@ events = prepare_events(read_local_events(match_id))
 squads = sorted(events.squadName.dropna().unique())
 squad = squads[choose("Team wählen:", squads)]
 
-# Ballbesitze für Spielaufbau und Seiten
+# Ballbesitze für die Seiten
 sequences = build_sequences(events)
 
 # Pässe des Teams (hier ohne Filter, im Dashboard mit Zone, Phase und Ergebnis)
@@ -35,9 +35,6 @@ folder = DATA_PROCESSED / "grafiken"
 folder.mkdir(parents=True, exist_ok=True)
 name = f"{match_id}_{squad.replace(' ', '_')}"
 figures = {
-    "heatmap": plot_activity_heatmap(events, squad),
-    "aufbau_offensiv": plot_buildup_phase(sequences, squad, "IN_POSSESSION"),
-    "aufbau_transition": plot_buildup_phase(sequences, squad, "ATTACKING_TRANSITION"),
     "seiten_zone1": plot_side_panel(sequences, squad, "zone1"),
     "seiten_zone2": plot_side_panel(sequences, squad, "zone2"),
     "passpfeile": plot_pass_arrows(passes, squad, opponent_name(events, squad)),
