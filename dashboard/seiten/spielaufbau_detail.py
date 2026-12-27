@@ -1,20 +1,20 @@
-"""Spielaufbau im Detail: Ziele, Offensiv gegenüber Transition und wo wir spielen."""
+"""Spielaufbau im Detail: Offensiv gegenüber Transition und wo wir spielen."""
 
 import streamlit as st
 
-from dashboard.blocks import show_chart, show_insights
+from dashboard.blocks import show_chart
 from src.config import START_TYPE_ORDER
-from src.metrics.insights import buildup_goals, phase_sentence, side_sentence
+from src.metrics.insights import phase_sentence, side_sentence
 from src.visualization.buildup import plot_activity_heatmap, plot_buildup_phase
 
 # Daten aus der Seitenleiste (app.py)
 squad = st.session_state.squad
 sequences = st.session_state.sequences
 
-# Ziele und Aussagen (alle Ballbesitze ab Zone 1)
+# Aussagen (alle Ballbesitze ab Zone 1)
 st.header("Spielaufbau im Detail")
-show_insights(buildup_goals(sequences, squad, st.session_state.goal_values),
-              [phase_sentence(sequences, squad), side_sentence(sequences, squad)])
+st.markdown(phase_sentence(sequences, squad))
+st.markdown(side_sentence(sequences, squad))
 
 # Offensiv und Transition nebeneinander, mit Filter nach Start des Ballbesitzes
 st.subheader("Wie weit kommen wir im Offensivspiel und nach Ballgewinn?")

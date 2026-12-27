@@ -152,20 +152,3 @@ HIGH_PRESS_METRES = 52.5
 POSSESSION_MIN_PASSES = 2
 # Optional zusätzlich: Ball nach Ankunft mindestens so viele Sekunden behalten (None = keine Bedingung)
 POSSESSION_MIN_SECONDS = None
-
-
-# ---------- Ziele in Prozent (VORSCHLAG) ----------
-
-# Gewählt knapp über den Werten der Saison 26/27, damit sie erreichbar sind, aber eine Verbesserung verlangen
-GOALS = {
-    # Anteil Ballbesitze ab Zone 1, die Zone 2 bzw. Zone 3 erreichen (Saison: 59 % / 25 %)
-    "zone2_reached": 65,
-    "zone3_reached": 30,
-    # Anteil "Kontrollierter Aufbau" ab Zone 1 (Saison mit Standard-Definition: 22 %)
-    "controlled_buildup": 25,
-    # Angekommen unter Druck (ab PRESSURE_THRESHOLD) und Vorwärtspässe aus Zone 1 (Saison: 69 % / 67 %)
-    "success_under_pressure": 72,
-    "forward_success_zone1": 70,
-    # Höchstens so viele Prozent der Pässe in roten Passarten der Ampel (Saison: 18 %)
-    "red_share_max": 15,
-}

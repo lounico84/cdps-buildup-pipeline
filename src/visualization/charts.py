@@ -4,7 +4,7 @@ Passlänge, Rosendiagramm der Passrichtungen."""
 import pandas as pd
 import plotly.graph_objects as go
 
-from src.config import GOALS, MIN_PASSES
+from src.config import MIN_PASSES
 from src.metrics.season import THEM, US
 from src.visualization.style import (
     BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, OPPONENT, RESULT_STYLE, SUCCESS_BLUES, SURFACE, apply_layout,
@@ -12,10 +12,10 @@ from src.visualization.style import (
 )
 
 
-def plot_season(table: pd.DataFrame, goal_values: dict = GOALS) -> go.Figure:
+def plot_season(table: pd.DataFrame) -> go.Figure:
     """Saisonverlauf: pro Spiel Anteil der Ballbesitze ab Zone 1, die Zone 2 und Zone 3 erreichen.
 
-    Punkte nach Resultat (Farbe und Zeichen), Ziele gestrichelt. Erwartet season_table().
+    Punkte nach Resultat (Farbe und Zeichen). Erwartet season_table().
     """
     fig = go.Figure()
     hover = [f"{r.Label}<br>{r.Ausgang}<br>Zone 2: {r.zone2:.0f} % | Zone 3: {r.zone3:.0f} %<br>n={r.n} Ballbesitze ab Zone 1"
@@ -28,12 +28,6 @@ def plot_season(table: pd.DataFrame, goal_values: dict = GOALS) -> go.Figure:
                                  hoverinfo="skip", showlegend=False))
         fig.add_annotation(x=table.Label.iloc[-1], y=table[column].iloc[-1], text=f"<b>{name}</b>", showarrow=False,
                            xanchor="left", xshift=12, font=dict(size=12, color=color))
-
-        # Ziel als gestrichelte Linie in derselben Farbe
-        goal = goal_values[f"{column}_reached"]
-        fig.add_hline(y=goal, line=dict(color=color, width=1, dash="dash"), opacity=0.6,
-                      annotation_text=f"Ziel {name}: {goal} %", annotation_position="top left",
-                      annotation_font=dict(size=11, color=color))
 
     # Punkte nach Resultat (Legende: Sieg, Unentschieden, Niederlage)
     for result, style in RESULT_STYLE.items():

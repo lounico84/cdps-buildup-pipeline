@@ -1,6 +1,6 @@
 # Mit dem FC St. Gallen abzustimmen
 
-Diese Definitionen und Ziele sind Vorschläge. Sie stehen alle in `src/config.py` und lassen sich dort an einer Stelle
+Diese Definitionen sind Vorschläge. Sie stehen alle in `src/config.py` und lassen sich dort an einer Stelle
 ändern. Danach die Pipeline neu ausführen (`python -m src.pipeline`).
 
 Die Werte in Klammern beziehen sich auf die FC St. Gallen U21, Saison 26/27 (12 Spiele).
@@ -21,27 +21,6 @@ Die Werte in Klammern beziehen sich auf die FC St. Gallen U21, Saison 26/27 (12 
 | 10 | Angekommen | Nur Impect `SUCCESS`, umkämpfte Bälle (`NEUTRAL`) zählen nicht | Ist ein umkämpfter Ball, den danach ein Mitspieler hat, für den Trainer angekommen? | `src/features/passes.py` |
 | 11 | Mindestanzahl | Unter 30 Pässen oder Ballbesitzen keine Aussage | Reicht 30, oder lieber strenger (z. B. 50)? | `MIN_PASSES` |
 | 12 | Szenenliste | Gefährliche Ballverluste in Zone 1 oder 2 unter Druck und Wege von Zone 1 bis Zone 3 mit Abschluss (Saison: etwa 16 Szenen pro Spiel) | Passt die Menge fürs Video? Nur Zone 1 ergäbe etwa 10 Szenen pro Spiel | `SCENE_LOSS_ZONES` |
-
-## Ziele
-
-Gewählt knapp über den Werten der Saison 26/27, damit sie erreichbar sind, aber eine Verbesserung verlangen.
-Im Dashboard lassen sie sich in der Seitenleiste unter „Ziele anpassen“ ausprobieren. Die festen Startwerte
-stehen in `src/config.py`.
-
-| Nr. | Ziel | Vorschlag | Saison 26/27 | Name in config.py |
-|---|---|---|---|---|
-| 1 | Ballbesitze ab Zone 1, die Zone 2 erreichen | mindestens 65 % | 59 % | `GOALS["zone2_reached"]` |
-| 2 | Ballbesitze ab Zone 1, die Zone 3 erreichen | mindestens 30 % | 25 % | `GOALS["zone3_reached"]` |
-| 3 | Kontrollierter Aufbau ab Zone 1 | mindestens 25 % | 22 % | `GOALS["controlled_buildup"]` |
-| 4 | Pässe unter Druck, die ankommen | mindestens 72 % | 69 % | `GOALS["success_under_pressure"]` |
-| 5 | Vorwärtspässe aus Zone 1, die ankommen | mindestens 70 % | 67 % | `GOALS["forward_success_zone1"]` |
-| 6 | Pässe in roten Passarten der Ampel | höchstens 15 % | 18 % | `GOALS["red_share_max"]` |
-
-Fragen an den Verein:
-
-- Sind das die richtigen Ziele für die U21, oder gibt es eigene Zielwerte des Vereins?
-- Soll es ein Ziel für **Ballverluste in Zone 1 unter Druck** geben? (Saison: 9.1 pro Spiel, Gegner 13.1)
-- Sollen die Ziele für Offensiv und Transition getrennt gelten? (Saison Zone 3 erreicht: Offensiv 36 %, Transition 15 %)
 
 ## Dashboard
 

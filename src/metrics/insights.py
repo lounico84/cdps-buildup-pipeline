@@ -1,40 +1,18 @@
-"""Ziele und automatische Aussagen pro Dashboard-Seite: Was wollen wir erreichen, und wo stehen wir?
+"""Automatische Aussagen pro Dashboard-Seite: ein Satz, der die Frage einer Seite beantwortet.
 
-- ..._sentence: ein Satz, der die Frage einer Seite beantwortet (bei zu wenigen Daten ein Hinweis)
-- ..._goals und ..._insights: Vergleich mit den Zielen und Aussagen aus den Daten, für den Kasten auf den
-  Analyse-Seiten
-- goal_values: die Ziele in Prozent. Standard sind die Vorschläge aus config.GOALS, im Dashboard kann man sie in
-  der Seitenleiste ändern
+Bei zu wenigen Daten gibt es statt einer Aussage einen Hinweis.
 """
 
 import pandas as pd
 
 from src.config import (
-    GOALS, HIGH_PRESS_METRES, LENGTH_BINS, LENGTH_LABELS, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES, PRESSURE_THRESHOLD,
+    HIGH_PRESS_METRES, LENGTH_BINS, LENGTH_LABELS, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES, PRESSURE_THRESHOLD,
 )
 from src.metrics.buildup import PHASE_LABELS
 from src.metrics.passes import success_by
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
-
-
-def goal_line(label: str, value: float, goal: float, n: int, counted: str, at_most: bool = False) -> str:
-    """Ein Satz zum Ziel, z. B. "❌ Zone 2 erreicht: 59 % von 703 Ballbesitzen ab Zone 1. Ziel mindestens 65 %:
-    es fehlen 6 Prozentpunkte."
-
-    counted: was gezählt wird, im Dativ (z. B. "Ballbesitzen ab Zone 1").
-    at_most: True, wenn der Wert höchstens so gross sein soll (z. B. Anteil Pässe in roten Passarten).
-    """
-    target = f"Ziel {'höchstens' if at_most else 'mindestens'} {goal:.0f}\u00a0%"
-    if n < MIN_COUNT:
-        return f"⚪ **{label}**: nur {n} {counted}, zu wenige für eine Aussage ({target})."
-    start = f"**{label}**: {value:.0f}\u00a0% von {n} {counted}. {target}:"
-    if value <= goal if at_most else value >= goal:
-        return f"✅ {start} erreicht."
-    if at_most:
-        return f"❌ {start} {value - goal:.0f} Prozentpunkte zu viel."
-    return f"❌ {start} es fehlen {goal - value:.0f} Prozentpunkte."
 
 
 def share(value: float) -> str:
@@ -82,52 +60,37 @@ def side_sentence(sequences: pd.DataFrame, squad: str) -> str:
             f"{share(by_side.loc[worst, 'mean'])} von {int(by_side.loc[worst, 'size'])} (am wenigsten).")
 
 
-def buildup_goals(sequences: pd.DataFrame, squad: str, goal_values: dict = GOALS) -> list[str]:
-    """Ziele: Anteil der Ballbesitze ab Zone 1, die Zone 2 und Zone 3 erreichen."""
-    zone1 = sequences[(sequences.squadName == squad) & (sequences.startZone == 1)]
-    n = len(zone1)
-    return [
-        goal_line("Zone 2 erreicht", percent(zone1.reachedZone2), goal_values["zone2_reached"], n,
-                  "Ballbesitzen ab Zone 1"),
-        goal_line("Zone 3 erreicht", percent(zone1.reachedZone3), goal_values["zone3_reached"], n,
-                  "Ballbesitzen ab Zone 1"),
-    ]
-
-
 # ---------- Ballbesitz-Definition ----------
 
-def possession_insights(controlled: pd.DataFrame, squad: str, goal_values: dict = GOALS) -> tuple[list[str], list[str]]:
-    """Ziel und Aussagen zum kontrollierten Aufbau. Erwartet Ballbesitze mit add_control()."""
+def possession_sentence(controlled: pd.DataFrame, squad: str) -> str:
+    """Satz: Wie viele Ballbesitze ab Zone 1 bleiben, kommen weiter oder sind ein kontrollierter Aufbau?
+
+    Erwartet Ballbesitze mit add_control().
+    """
     zone1 = controlled[(controlled.squadName == squad) & (controlled.startZone == 1)]
     n = len(zone1)
+    if n < MIN_COUNT:
+        return f"Für eine Aussage gibt es zu wenige Ballbesitze ab Zone 1 (nötig sind {MIN_COUNT})."
     shares = zone1.zone1Outcome.value_counts(normalize=True) * 100
-    goals = [goal_line("Kontrollierter Aufbau", shares.get("Kontrollierter Aufbau", 0.0),
-                       goal_values["controlled_buildup"], n, "Ballbesitzen ab Zone 1")]
-
-    facts = []
-    if n >= MIN_COUNT:
-        facts.append(
-            f"Von {n} Ballbesitzen ab Zone 1 bleiben **{shares.get('Bleibt in Zone 1', 0):.0f}\u00a0%** in Zone 1, "
-            f"**{shares.get('Raumgewinn ohne Kontrolle', 0):.0f}\u00a0%** kommen weiter, ohne die neue Zone zu kontrollieren, "
-            f"und **{shares.get('Kontrollierter Aufbau', 0):.0f}\u00a0%** sind ein kontrollierter Aufbau."
-        )
-    return goals, facts
+    return (f"Von {n} Ballbesitzen ab Zone 1 bleiben **{shares.get('Bleibt in Zone 1', 0):.0f}\u00a0%** in Zone 1, "
+            f"**{shares.get('Raumgewinn ohne Kontrolle', 0):.0f}\u00a0%** kommen weiter, ohne die neue Zone zu "
+            f"kontrollieren, und **{shares.get('Kontrollierter Aufbau', 0):.0f}\u00a0%** sind ein "
+            "kontrollierter Aufbau.")
 
 
 # ---------- Pässe ----------
 
-def pass_metrics(passes: pd.DataFrame, goal_values: dict = GOALS) -> list[tuple[str, float, int, float | None]]:
-    """Drei Kennzahlen für die Pässe: (Text, Anteil angekommen in %, Anzahl Pässe, Ziel in % oder None).
+def pass_metrics(passes: pd.DataFrame) -> list[tuple[str, float, int]]:
+    """Drei Kennzahlen für die Pässe: (Text, Anteil angekommen in %, Anzahl Pässe).
 
     Erwartet own_passes() ohne Filter.
     """
     pressured = passes[passes.pressure >= PRESSURE_THRESHOLD]
     forward = passes[(passes.startZone == 1) & (passes.passDirection == "vorwärts")]
     return [
-        ("Alle Pässe", percent(passes.passSuccess), len(passes), None),
-        (f"Unter Druck (ab {PRESSURE_THRESHOLD})", percent(pressured.passSuccess), len(pressured),
-         goal_values["success_under_pressure"]),
-        ("Vorwärts aus Zone 1", percent(forward.passSuccess), len(forward), goal_values["forward_success_zone1"]),
+        ("Alle Pässe", percent(passes.passSuccess), len(passes)),
+        (f"Unter Druck (ab {PRESSURE_THRESHOLD})", percent(pressured.passSuccess), len(pressured)),
+        ("Vorwärts aus Zone 1", percent(forward.passSuccess), len(forward)),
     ]
 
 
@@ -147,26 +110,23 @@ def length_sentence(passes: pd.DataFrame) -> str:
 
 # ---------- Ampel ----------
 
-def light_insights(light: pd.DataFrame, goal_values: dict = GOALS) -> tuple[list[str], list[str]]:
-    """Ziel und Aussage: Wie viele unserer Pässe gehören zu roten bzw. grünen Passarten? Erwartet pass_light()."""
+def light_sentence(light: pd.DataFrame) -> str:
+    """Satz: Wie viele unserer Pässe gehören zu roten bzw. grünen Passarten? Erwartet pass_light()."""
     # Ohne Passart mit genug Pässen (grau = zu wenige) gibt es weder grün noch rot: keine Aussage
     judged = light[light.Ampel != "grau"] if not light.empty else light
     if judged.empty:
-        return [goal_line("Pässe in roten Passarten", 0, goal_values["red_share_max"], 0, "Pässen", at_most=True)], []
-
+        return f"Für die Ampel gibt es zu wenige Pässe (nötig sind {MIN_COUNT} pro Passart)."
     total = int(light["Pässe"].sum())
     red = light.loc[light.Ampel == "rot", "Pässe"].sum() / total * 100
     green = light.loc[light.Ampel == "grün", "Pässe"].sum() / total * 100
-    goals = [goal_line("Pässe in roten Passarten", red, goal_values["red_share_max"], total, "Pässen", at_most=True)]
-    facts = [f"Von {total} Pässen gehören **{green:.0f}\u00a0%** zu grünen Passarten (kommen öfter an als üblich) "
-             f"und **{red:.0f}\u00a0%** zu roten (kommen seltener an)."]
-    return goals, facts
+    return (f"Von {total} Pässen gehören **{green:.0f}\u00a0%** zu grünen Passarten (kommen öfter an als üblich) "
+            f"und **{red:.0f}\u00a0%** zu roten (kommen seltener an).")
 
 
 # ---------- Saisonverlauf ----------
 
-def season_sentence(table: pd.DataFrame, goal_values: dict = GOALS) -> str:
-    """Satz: In wie vielen Spielen erreichen wir das Ziel Zone 3, gegen wen am besten und am schlechtesten?
+def season_sentence(table: pd.DataFrame) -> str:
+    """Satz: Gegen wen kommen wir am häufigsten und am seltensten bis Zone 3?
 
     Erwartet season_table(). Spiele mit weniger als MIN_COUNT Ballbesitzen ab Zone 1 zählen nicht.
     """
@@ -174,12 +134,10 @@ def season_sentence(table: pd.DataFrame, goal_values: dict = GOALS) -> str:
     if len(enough) < 2:
         return (f"Für einen Vergleich gibt es zu wenige Spiele mit mindestens {MIN_COUNT} Ballbesitzen ab Zone 1 "
                 "(nötig sind 2).")
-    goal = goal_values["zone3_reached"]
     best, worst = enough.loc[enough.zone3.idxmax()], enough.loc[enough.zone3.idxmin()]
-    reached = int((enough.zone3 >= goal).sum())
-    return (f"In **{reached} von {len(enough)} Spielen** kommen mindestens {goal}\u00a0% der Ballbesitze ab Zone 1 "
-            f"bis Zone 3 (Ziel). Am häufigsten gegen {best.Gegner} ({best.zone3:.0f}\u00a0% von {best.n} Ballbesitzen), "
-            f"am seltensten gegen {worst.Gegner} ({worst.zone3:.0f}\u00a0% von {worst.n}).")
+    return (f"Am häufigsten kommen wir gegen **{best.Gegner}** bis Zone 3 ({best.zone3:.0f}\u00a0% von {best.n} "
+            f"Ballbesitzen ab Zone 1), am seltensten gegen **{worst.Gegner}** "
+            f"({worst.zone3:.0f}\u00a0% von {worst.n}).")
 
 
 # ---------- Gegnerdruck ----------

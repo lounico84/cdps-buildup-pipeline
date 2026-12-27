@@ -22,12 +22,9 @@ all_passes = own_passes(events, squad)
 st.header("Wann kommen unsere Pässe an?")
 st.markdown(length_sentence(all_passes))
 
-# Drei Kennzahlen: Anteil angekommen, mit Abstand zum Ziel (aus der Seitenleiste).
-# Der Abstand als ganze Zahl, damit Streamlit bei 0 keinen Pfeil zeigt
-for column, (label, value, n, goal) in zip(st.columns(3), pass_metrics(all_passes, st.session_state.goal_values)):
-    delta = None if goal is None or pd.isna(value) else round(value - goal)
-    column.metric(f"{label} angekommen", "keine Daten" if pd.isna(value) else f"{value:.0f} %", delta=delta,
-                  delta_description=f"Prozentpunkte zum Ziel ({goal} %)" if delta is not None else None,
+# Drei Kennzahlen: Anteil angekommen
+for column, (label, value, n) in zip(st.columns(3), pass_metrics(all_passes)):
+    column.metric(f"{label} angekommen", "keine Daten" if pd.isna(value) else f"{value:.0f} %",
                   help=f"Von {n} Pässen.")
 
 # Filter als Knöpfe zum An- und Abwählen (gelten für die Grafiken darunter).

@@ -117,13 +117,7 @@ echte Quote sehr wahrscheinlich liegt (95 %-Intervall nach Wilson). Je mehr Päs
 Die Anzahl, auf der ein Prozentwert beruht, z. B. `n=703` Ballbesitze. Unter 30 macht das Dashboard keine Aussage.
 Bei den Kennzahlen oben auf einer Seite steht die Anzahl im Fragezeichen neben dem Namen.
 
-## Ziel
-
-Was wir erreichen wollen, in Prozent (z. B. mindestens 30 % der Ballbesitze ab Zone 1 erreichen Zone 3).
-Die Startwerte sind Vorschläge. In der Seitenleiste unter „Ziele anpassen“ lassen sie sich ändern, bis das
-Dashboard neu geladen wird. ✅ = erreicht, ❌ = nicht erreicht, ⚪ = zu wenige Daten.
-
 ## Pfeil bei den Kennzahlen
 
-Zeigt den Unterschied zum Gegner (Übersicht) oder zum Ziel (Pässe) in Prozentpunkten. Grün = besser, rot =
+Zeigt auf der Übersicht den Unterschied zum Gegner in Prozentpunkten. Grün = besser, rot =
 schlechter, grau ohne Pfeil = gleich. Bei Ballverlusten ist weniger besser, darum ist dort ein Pfeil nach unten grün.

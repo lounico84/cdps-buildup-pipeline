@@ -4,7 +4,7 @@ Farbregel (gilt für jede Grafik):
 - wir = Blau (dunkleres Blau nur als Abstufung, z. B. Zone 3 neben Zone 2 oder mehr Pässe)
 - Gegner = Grau
 - Druck = Orange
-- Grün und Rot nur für gut und schlecht (Ziele, Ampel, Resultat, Ball beim Gegner)
+- Grün und Rot nur für gut und schlecht (Ampel, Resultat, Ball beim Gegner)
 - alles andere (zu wenige Daten, Linien, Nebenschrift) in hellem oder mittlerem Grau
 """
 

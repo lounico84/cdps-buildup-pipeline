@@ -2,9 +2,9 @@
 
 import streamlit as st
 
-from dashboard.blocks import show_chart, show_insights, show_table
+from dashboard.blocks import show_chart, show_table
 from src.config import PRESSURE_BINS, PRESSURE_LABELS
-from src.metrics.insights import light_insights
+from src.metrics.insights import light_sentence
 from src.metrics.passes import angle_rose, light_sentences, mean_direction, pass_light, success_by
 from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
 from src.visualization.passes import own_passes, plot_pass_light
@@ -21,7 +21,7 @@ st.markdown("Jeder Pass wird nur mit Pässen aus derselben Zone in dieselbe Rich
 if st.session_state.match_id is not None:
     st.info("In einem einzelnen Spiel sind es meist zu wenige Pässe. Für die Ampel besser „Alle Spiele“ wählen.")
 light = pass_light(events, squad)
-show_insights(*light_insights(light, st.session_state.goal_values))
+st.markdown(light_sentence(light))
 if light.empty:
     st.info("Keine Pässe für die Ampel.")
 else:

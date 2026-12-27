@@ -1,4 +1,4 @@
-"""Drei kleine Bausteine, die mehrere Seiten des Dashboards brauchen."""
+"""Zwei kleine Bausteine, die mehrere Seiten des Dashboards brauchen."""
 
 import pandas as pd
 import streamlit as st
@@ -7,18 +7,6 @@ import streamlit as st
 def show_chart(fig, place=st) -> None:
     """Plotly-Grafik über die ganze Breite, mit unseren Farben statt dem Streamlit-Thema."""
     place.plotly_chart(fig, width="stretch", theme=None)
-
-
-def show_insights(goals: list[str], facts: list[str]) -> None:
-    """Kasten mit Zielen und automatischen Aussagen aus den Daten."""
-    with st.container(border=True):
-        st.markdown("**🎯 Ziel** (in der Seitenleiste unter „Ziele anpassen“ änderbar)")
-        for line in goals:
-            st.markdown(line)
-        if facts:
-            st.markdown("**Was die Daten sagen**")
-            for line in facts:
-                st.markdown(f"- {line}")
 
 
 def show_table(table: pd.DataFrame, title: str = "Zahlen als Tabelle") -> None:

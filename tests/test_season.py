@@ -88,20 +88,11 @@ def test_season_sentence_best_and_worst_match():
     sequences = pd.DataFrame([sequence(matchId=m, sequenceIndex=i, reachedZone3=m == 1 and i % 2 == 0)
                               for m in (1, 2) for i in range(MIN_PASSES)])
     sentence = season_sentence(season_table(sequences, MATCHES, "Team A"))
-    assert "In **1 von 2 Spielen**" in sentence
-    assert "Am häufigsten gegen Team B (50\u00a0% von 30 Ballbesitzen)" in sentence
-    assert "am seltensten gegen Team C (0\u00a0% von 30)" in sentence
+    assert "gegen **Team B** bis Zone 3 (50\u00a0% von 30 Ballbesitzen ab Zone 1)" in sentence
+    assert "am seltensten gegen **Team C** (0\u00a0% von 30)" in sentence
 
     # Zu wenige Ballbesitze pro Spiel: nur ein Hinweis
     assert "zu wenige" in season_sentence(season_table(sequences.head(5), MATCHES, "Team A"))
-
-
-def test_season_sentence_uses_own_goal():
-    """Ein eigenes Ziel aus dem Dashboard ändert den Satz: mit Ziel 60 % erreicht kein Spiel das Ziel."""
-    sequences = pd.DataFrame([sequence(matchId=m, sequenceIndex=i, reachedZone3=m == 1 and i % 2 == 0)
-                              for m in (1, 2) for i in range(MIN_PASSES)])
-    sentence = season_sentence(season_table(sequences, MATCHES, "Team A"), {"zone3_reached": 60})
-    assert "In **0 von 2 Spielen** kommen mindestens 60 %" in sentence
 
 
 @pytest.mark.parametrize("angle, text", [(0, "vorwärts"), (40, "vorwärts links"), (90, "nach links"),

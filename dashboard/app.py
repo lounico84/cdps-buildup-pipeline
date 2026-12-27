@@ -17,25 +17,12 @@ import streamlit as st
 # Projektordner zum Suchpfad hinzufügen, damit "from src..." und "from dashboard..." funktionieren
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import DATA_PROCESSED, DEFAULT_TEAM, GOALS, MIN_PASSES
+from src.config import DATA_PROCESSED, DEFAULT_TEAM, MIN_PASSES
 from src.metrics.passes import add_receiver_next_pass
 
 # Spalten, die die aktuelle Pipeline schreibt: fehlen sie, sind die Daten veraltet
 SEQUENCE_COLUMNS = ["inZone2", "exitSide", "zone3EntrySide", "startType", "endsWithLoss", "dangerousLoss", "lastZone"]
 EVENT_COLUMNS = ["passOutcome", "receptionPressure", "passSuccess"]
-
-# Kurzer Name und Erklärung (im Fragezeichen) für jedes Ziel in der Seitenleiste (Schlüssel wie in config.GOALS)
-GOAL_FIELDS = {
-    "zone2_reached": ("Zone 2 erreicht", "Mindestens so viele Prozent der Ballbesitze ab Zone 1 erreichen Zone 2."),
-    "zone3_reached": ("Zone 3 erreicht", "Mindestens so viele Prozent der Ballbesitze ab Zone 1 erreichen Zone 3."),
-    "controlled_buildup": ("Kontrollierter Aufbau",
-                           "Mindestens so viele Prozent der Ballbesitze ab Zone 1 sind ein kontrollierter Aufbau."),
-    "success_under_pressure": ("Pässe unter Druck", "Mindestens so viele Prozent der Pässe unter Druck kommen an."),
-    "forward_success_zone1": ("Vorwärts aus Zone 1",
-                              "Mindestens so viele Prozent der Vorwärtspässe aus Zone 1 kommen an."),
-    "red_share_max": ("Rote Passarten, höchstens",
-                      "Höchstens so viele Prozent unserer Pässe gehören zu roten Passarten."),
-}
 
 
 def team_name(folder_name: str) -> str:
@@ -72,19 +59,8 @@ def is_current(folder_name: str, sequences: pd.DataFrame, events: pd.DataFrame) 
     return has_team and has_columns
 
 
-def goal_inputs() -> dict:
-    """Ein Feld pro Ziel in der Seitenleiste. Am Anfang stehen die Vorschläge aus config.GOALS."""
-    goal_values = {}
-    with st.sidebar.expander("🎯 Ziele anpassen"):
-        st.caption("In Prozent. Gilt für alle Seiten bis zum Neuladen.")
-        for key, (label, explanation) in GOAL_FIELDS.items():
-            goal_values[key] = st.number_input(f"{label} (%)", min_value=0, max_value=100, value=GOALS[key], step=1,
-                                               help=explanation)
-    return goal_values
-
-
 def main() -> None:
-    """Seitenleiste (Mannschaft, Spiel, Ziele), Prüfung der Daten, Auswahl für die Seiten und Navigation."""
+    """Seitenleiste (Mannschaft, Spiel), Prüfung der Daten, Auswahl für die Seiten und Navigation."""
     st.set_page_config(page_title="Spielaufbau", layout="wide")
     st.title("Spielaufbau")
 
@@ -123,9 +99,6 @@ def main() -> None:
             st.sidebar.info(f"Nur {n} Ballbesitze ab Zone 1. Die Prozente schwanken stark, "
                             "zum Vergleich besser „Alle Spiele“ wählen.")
 
-    # Eigene Ziele (gelten für alle Seiten)
-    goal_values = goal_inputs()
-
     # Graue Zeile unter dem Titel: Mannschaft, Saison und alle Spiele oder das gewählte Spiel mit Ort
     if match_id is None:
         st.caption(f"{squad} | {season_text(matches.Datum)} | {len(matches)} Spiel{'e' if len(matches) != 1 else ''}")
@@ -142,7 +115,6 @@ def main() -> None:
     st.session_state.season_events = season_events
     st.session_state.sequences = sequences
     st.session_state.events = events
-    st.session_state.goal_values = goal_values
 
     # Navigation: zuerst die Seiten für den Trainer, dann für Analysten
     pages = {

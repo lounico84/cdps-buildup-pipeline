@@ -3,11 +3,11 @@
 import pandas as pd
 import streamlit as st
 
-from dashboard.blocks import show_insights, show_table
+from dashboard.blocks import show_table
 from src.config import POSSESSION_MIN_PASSES, POSSESSION_MIN_SECONDS
 from src.events.possession import add_control, control_stats
 from src.helpers import percent_text
-from src.metrics.insights import possession_insights
+from src.metrics.insights import possession_sentence
 from src.metrics.possession import compare_definitions, zone1_outcomes
 
 # Daten aus der Seitenleiste (app.py)
@@ -55,7 +55,7 @@ col2.metric("Zone 2 kontrolliert", percent_text(own_zone1.zone2Controlled.mean()
 col3.metric("Zone 3 erreicht", percent_text(own_zone1.reachedZone3.mean()), help=count)
 col4.metric("Zone 3 kontrolliert", percent_text(own_zone1.zone3Controlled.mean()), help=count)
 
-# Ziel und Aussage mit der gewählten Definition, Ergebnis nach erstem Versuch, alle Varianten
-show_insights(*possession_insights(controlled, squad, st.session_state.goal_values))
+# Aussage mit der gewählten Definition, Ergebnis nach erstem Versuch, alle Varianten
+st.markdown(possession_sentence(controlled, squad))
 show_table(zone1_outcomes(controlled, squad), "Ergebnis ab Zone 1 nach erstem Versuch nach vorne")
 show_table(compare_definitions(events, sequences, squad, stats=stats), "Alle Definitionen im Vergleich")

@@ -31,8 +31,6 @@ Die Pipeline schreibt pro Mannschaft vier Dateien nach `data/processed/<Mannscha
 ## Dashboard
 
 Links in der Seitenleiste: Mannschaft, Spiel (alle oder eines) und die Seiten in zwei Gruppen.
-Unter „Ziele anpassen“ lassen sich die sechs Ziele in Prozent ändern. Sie gelten sofort für alle Seiten,
-bis das Dashboard neu geladen wird. Die Startwerte sind die Vorschläge aus `src/config.py`.
 Unter dem Titel steht in einer grauen Zeile, was gerade gezeigt wird (Mannschaft, Saison, Anzahl Spiele oder das
 gewählte Spiel mit Ort und Resultat).
 Jede Trainer-Seite beginnt mit einer Frage und einer Antwort in einem Satz, darunter höchstens drei Kennzahlen,
@@ -44,17 +42,17 @@ Farben: wir blau, Gegner grau, Druck orange, grün und rot nur für gut und schl
 | Seite | Gruppe | Inhalt |
 |---|---|---|
 | Übersicht | Trainer | Drei Kennzahlen im Vergleich zum Gegner |
-| Saisonverlauf | Trainer | Zone 2 und Zone 3 erreicht pro Spiel, mit Resultat und Ziel |
+| Saisonverlauf | Trainer | Zone 2 und Zone 3 erreicht pro Spiel, mit Resultat |
 | Gegnerdruck | Trainer | Wo wir unter Druck kommen, Druckhöhe pro Gegner, Vergleich hohes Pressing |
 | Spielaufbau | Trainer | Zone 3 erreicht nach Start des Ballbesitzes, Seiten aus Zone 1 und von Zone 2 in Zone 3 |
 | Pässe | Trainer | Filter als Knöpfe, Passströme, alle Pässe als Pfeile, Erfolg nach Druck auf den Passgeber und nach Passlänge |
 | Szenen | Trainer, Video | Gefährliche Ballverluste und Wege von Zone 1 bis zum Abschluss mit Minute, als CSV |
-| Spielaufbau im Detail | Analyse | Ziele, Offensiv und Transition, Heatmap „Wo spielen wir?“ |
+| Spielaufbau im Detail | Analyse | Offensiv und Transition, Heatmap „Wo spielen wir?“ |
 | Ballbesitz-Definition | Analyse | Kontrollierter Aufbau mit Schiebereglern |
 | Ampel und Passrichtungen | Analyse | Ampel in Sätzen und als Balken pro Zone, Druck auf den Empfänger, Passrichtung |
 | Definitionen und Glossar | Analyse | Alle Begriffe und alle Werte aus `src/config.py` |
 
-Begriffe: [docs/glossar.md](docs/glossar.md). Offene Definitionen und Ziele: [docs/abstimmung.md](docs/abstimmung.md).
+Begriffe: [docs/glossar.md](docs/glossar.md). Offene Definitionen: [docs/abstimmung.md](docs/abstimmung.md).
 
 ## Testen ohne Impect-Zugang
 
@@ -95,7 +93,7 @@ data/
   raw/              Rohdaten von Impect (nicht im Repo)
   processed/        Aufbereitete Daten pro Mannschaft (nicht im Repo)
 src/
-  config.py         Alle Definitionen, Schwellen und Ziele an einer Stelle
+  config.py         Alle Definitionen und Schwellen an einer Stelle
   pipeline.py       Ganze Pipeline für alle Spiele einer Mannschaft
   ingestion/        Laden der Impect-Daten
   preprocessing/    Bereinigung und Aufbereitung
@@ -111,5 +109,5 @@ tests/              Automatische Tests (python -m pytest)
 docs/               Glossar, Abstimmung mit dem Verein, Bilder
 ```
 
-Alle Werte, die eine Aussage verändern (Zonen, Druckschwelle, Ziele, Mindestanzahl), stehen in `src/config.py`.
-Nach einer Änderung die Pipeline neu ausführen. Die Ziele lassen sich zusätzlich im Dashboard ändern (ohne Pipeline).
+Alle Werte, die eine Aussage verändern (Zonen, Druckschwelle, Mindestanzahl), stehen in `src/config.py`.
+Nach einer Änderung die Pipeline neu ausführen.
