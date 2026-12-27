@@ -57,24 +57,6 @@ def side_sentence(sequences: pd.DataFrame, squad: str) -> str:
             f"{share(by_side.loc[worst, 'mean'])} von {int(by_side.loc[worst, 'size'])} (am wenigsten).")
 
 
-# ---------- Ballbesitz-Definition ----------
-
-def possession_sentence(controlled: pd.DataFrame, squad: str) -> str:
-    """Satz: Wie viele Ballbesitze ab Zone 1 bleiben, kommen weiter oder sind ein kontrollierter Aufbau?
-
-    Erwartet Ballbesitze mit add_control().
-    """
-    zone1 = controlled[(controlled.squadName == squad) & (controlled.startZone == 1)]
-    n = len(zone1)
-    if n < MIN_COUNT:
-        return f"Für eine Aussage gibt es zu wenige Ballbesitze ab Zone 1 (nötig sind {MIN_COUNT})."
-    shares = zone1.zone1Outcome.value_counts(normalize=True) * 100
-    return (f"Von {n} Ballbesitzen ab Zone 1 bleiben **{shares.get('Bleibt in Zone 1', 0):.0f}\u00a0%** in Zone 1, "
-            f"**{shares.get('Raumgewinn ohne Kontrolle', 0):.0f}\u00a0%** kommen weiter, ohne die neue Zone zu "
-            f"kontrollieren, und **{shares.get('Kontrollierter Aufbau', 0):.0f}\u00a0%** sind ein "
-            "kontrollierter Aufbau.")
-
-
 # ---------- Pässe ----------
 
 def zone_pass_sentence(passes: pd.DataFrame, zone: int) -> str:
