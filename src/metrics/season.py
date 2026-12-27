@@ -57,7 +57,8 @@ def pressure_by_match(events: pd.DataFrame, matches: pd.DataFrame, squad: str) -
         median=("metresFromOwnGoal", "median"),
     ).rename_axis("Spiel")
     table = matches.set_index("Spiel").join(per_match, how="inner").sort_values("Datum").reset_index()
-    table["Label"] = table.Spiel.map(match_labels(matches))
+    # Ohne Resultat, damit die Beschriftung in der schmalen Grafik nicht abgeschnitten wird
+    table["Label"] = table.Spiel.map(match_labels(matches, with_result=False))
     return table
 
 

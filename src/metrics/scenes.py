@@ -41,9 +41,10 @@ def pressured_losses(sequences: pd.DataFrame, zones: tuple[int, ...] = (1,)) -> 
     return sequences.endsWithLoss & sequences.lastZone.isin(zones) & sequences.lastUnderPressure
 
 
-def match_labels(matches: pd.DataFrame) -> dict[int, str]:
-    """Kurzer Name pro Spiel, z. B. "08.08. FC Locarno (3:2)"."""
-    return {int(row.Spiel): f"{row.Datum[8:10]}.{row.Datum[5:7]}. {row.Gegner} ({row.Resultat})"
+def match_labels(matches: pd.DataFrame, with_result: bool = True) -> dict[int, str]:
+    """Kurzer Name pro Spiel, z. B. "08.08. FC Locarno (3:2)", ohne Resultat "08.08. FC Locarno"."""
+    return {int(row.Spiel): f"{row.Datum[8:10]}.{row.Datum[5:7]}. {row.Gegner}"
+                            + (f" ({row.Resultat})" if with_result else "")
             for row in matches.sort_values("Datum").itertuples()}
 
 
