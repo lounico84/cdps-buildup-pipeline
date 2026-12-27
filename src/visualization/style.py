@@ -4,7 +4,7 @@ Farbregel (gilt für jede Grafik):
 - wir = Blau (dunkleres Blau nur als Abstufung, z. B. Zone 3 neben Zone 2 oder mehr Pässe)
 - Gegner = Grau
 - Druck = Orange
-- Grün und Rot nur für gut und schlecht (Ampel, Resultat, Ball beim Gegner)
+- Grün und Rot nur für gut und schlecht (Resultat, Ball beim Gegner)
 - alles andere (zu wenige Daten, Linien, Nebenschrift) in hellem oder mittlerem Grau
 """
 
@@ -47,9 +47,6 @@ FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 FLOW_STEPS = ["#cde2fb", "#5598e7", "#256abf", DARK_BLUE]
 FLOW_BLUES = [[0, FLOW_STEPS[0]], [0.5, FLOW_STEPS[1]], [1, FLOW_STEPS[3]]]
 
-# Blau: je mehr Pässe ankommen, desto dunkler (Richtungsrose)
-SUCCESS_BLUES = [[0, "#dbe9fb"], [0.5, "#5598e7"], [1, DARK_BLUE]]
-
 # Orange: je häufiger wir dort unter Druck kommen, desto dunkler (Heatmap Gegnerdruck)
 ORANGES = [[0, SURFACE], [0.25, "#fde0c5"], [0.5, "#f8a35c"], [0.75, PRESSURE], [1, "#8a3a05"]]
 
@@ -73,10 +70,6 @@ RESULT_STYLE = {
     "Unentschieden": dict(color=MUTED, symbol="circle"),
     "Niederlage": dict(color=BAD, symbol="triangle-down"),
 }
-
-# Ampel: Balken grün oder rot nur bei klarem Unterschied, sonst grau (gelb = kein klarer Unterschied,
-# grau = zu wenige Pässe). Das Wort "öfter" / "seltener" steht zusätzlich am Balken, nicht nur die Farbe
-LIGHT_COLORS = {"grün": GOOD, "rot": BAD, "gelb": GREY, "grau": GREY}
 
 
 # ---------- Grössen ----------

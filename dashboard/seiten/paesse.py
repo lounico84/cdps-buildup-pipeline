@@ -44,17 +44,21 @@ show_chart(plot_pass_flows(passes, squad, opponent))
 opacity = st.slider("Deckkraft der Passpfeile", min_value=0.1, max_value=1.0, value=0.5, step=0.05)
 show_chart(plot_pass_arrows(passes, squad, opponent, opacity=opacity))
 
-# Daneben: Erfolg nach Druck und nach Länge
-reference = overall_success(passes)
+# Nebeneinander: Erfolg nach Druck auf den Passgeber und nach Druck auf den Empfänger
 by_pressure = success_by(passes, "pressure", PRESSURE_BINS, PRESSURE_LABELS)
-by_length = success_by(passes, "passDistance", LENGTH_BINS, LENGTH_LABELS)
+by_receiver = success_by(passes, "receptionPressure", PRESSURE_BINS, PRESSURE_LABELS,
+                         success="receiverNextPassSuccess")
 left, right = st.columns(2)
 show_chart(plot_success_bars(by_pressure, "Druck auf den Passgeber", f"{squad} | Pässe aus Zone {zone}",
-                             "Druck auf den Passgeber", reference), left)
-show_chart(plot_success_bars(by_length, "Passlänge", f"{squad} | Pässe aus Zone {zone}",
-                             "Passlänge", reference), right)
-st.caption(f"Schwarzer Strich = Unsicherheitsbereich, gestrichelt = alle gewählten Pässe aus Zone {zone}.")
+                             "Druck auf den Passgeber", overall_success(passes)), left)
+# Ohne Vergleichslinie: hier zählt der nächste Pass des Empfängers, nicht der Pass selbst
+show_chart(plot_success_bars(by_receiver, "Druck auf den Empfänger", "Kommt sein nächster Pass an?",
+                             "Druck bei der Ballannahme"), right)
+st.caption(f"Schwarzer Strich = Unsicherheitsbereich, gestrichelt = alle gewählten Pässe aus Zone {zone}. "
+           "Druck auf den Empfänger zählt nur, wenn der Empfänger selbst weiterspielt.")
 
-# Zahlen nach Druck und Länge als eine Tabelle
-table = pd.concat([by_pressure.assign(Nach="Druck"), by_length.assign(Nach="Länge")])
+# Zahlen nach Druck auf Passgeber und Empfänger und nach Länge als eine Tabelle
+by_length = success_by(passes, "passDistance", LENGTH_BINS, LENGTH_LABELS)
+table = pd.concat([by_pressure.assign(Nach="Passgeber"), by_receiver.assign(Nach="Empfänger"),
+                   by_length.assign(Nach="Länge")])
 show_table(table[["Nach", "Stufe", "Pässe", "Erfolg (%)", "von (%)", "bis (%)"]])

@@ -126,8 +126,7 @@ def main() -> None:
             st.Page("seiten/paesse.py", title="Pässe"),
             st.Page("seiten/szenen.py", title="Szenen"),
         ],
-        "Analyse": [
-            st.Page("seiten/ampel.py", title="Ampel und Passrichtungen"),
+        "Hilfe": [
             st.Page("seiten/definitionen.py", title="Definitionen und Glossar"),
         ],
     }

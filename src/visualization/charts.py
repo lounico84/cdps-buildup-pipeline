@@ -1,5 +1,4 @@
-"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Starttyp, Erfolg nach Druck und
-Passlänge, Rosendiagramm der Passrichtungen."""
+"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Starttyp, Erfolg nach Druck."""
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -7,7 +6,7 @@ import plotly.graph_objects as go
 from src.config import MIN_PASSES
 from src.metrics.season import THEM, US
 from src.visualization.style import (
-    BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, OPPONENT, RESULT_STYLE, SUCCESS_BLUES, SURFACE, apply_layout,
+    BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, OPPONENT, RESULT_STYLE, SURFACE, apply_layout,
     bar_height,
 )
 
@@ -131,50 +130,6 @@ def plot_success_bars(table: pd.DataFrame, title: str, info: str, xlabel: str, r
         xaxis=dict(title=dict(text=xlabel, standoff=12), showgrid=False, automargin=True),
         yaxis=dict(title=dict(text="angekommen", standoff=8), range=[0, 100], gridcolor=GRID, zeroline=False,
                    ticksuffix=" %", automargin=True),
-    )
-    return fig
-
-
-def plot_angle_rose(rose: pd.DataFrame, squad: str) -> go.Figure:
-    """Rosendiagramm: Länge eines Sektors = Anzahl Pässe in diese Richtung, Farbe = Anteil angekommen.
-
-    Ausrichtung wie auf dem Spielfeld: vorwärts zeigt nach rechts (Spielrichtung →), links nach oben.
-    Erwartet angle_rose().
-    """
-    width = 360 / len(rose)
-    hover = [f"{d:.1f} Grad<br>{n} Pässe ({a:.0f} %)<br>{s:.0f} % angekommen<br>Länge Median {m:.0f} m"
-             if n else f"{d:.1f} Grad<br>keine Pässe"
-             for d, n, a, s, m in zip(rose["Richtung (Grad)"], rose["Pässe"], rose["Anteil (%)"],
-                                      rose["Erfolg (%)"], rose["Länge Median (m)"])]
-
-    fig = go.Figure(go.Barpolar(
-        theta=rose["Richtung (Grad)"], r=rose["Pässe"], width=[width * 0.92] * len(rose),
-        marker=dict(color=rose["Erfolg (%)"].fillna(0), colorscale=SUCCESS_BLUES, cmin=40, cmax=100,
-                    line=dict(color=SURFACE, width=1),
-                    # Farbskala waagrecht unter dem Diagramm, damit sie keine Beschriftung überdeckt
-                    colorbar=dict(title=dict(text="angekommen", side="bottom"), orientation="h", thickness=10, len=0.6,
-                                  x=0.5, xanchor="center", y=-0.1, yanchor="top", ticksuffix=" %")),
-        text=hover, hovertemplate="%{text}<extra></extra>",
-    ))
-
-    # Untertitel zuerst als Text zusammensetzen
-    total = int(rose["Pässe"].sum())
-    info = (f"{squad} | {total} Pässe<br>Länge = Anzahl Pässe | dunkler = mehr angekommen<br>"
-            "Wie auf dem Spielfeld: vorwärts = nach rechts (Spielrichtung →)")
-    apply_layout(fig, "In welche Richtung spielen wir?", info, height=520)
-    fig.update_layout(
-        # Platz links und rechts für die Beschriftung, unten für die Farbskala
-        margin=dict(l=80, r=80, b=90),
-        polar=dict(
-            bgcolor=SURFACE,
-            # 0 Grad rechts, Gegenuhrzeigersinn: 90 Grad (links aus Sicht des Teams) oben, wie auf dem Spielfeld
-            angularaxis=dict(rotation=0, direction="counterclockwise", gridcolor=GRID,
-                             tickvals=[0, 45, 90, 135, 180, 225, 270, 315],
-                             ticktext=["vorwärts", "", "links", "", "rückwärts", "", "rechts", ""]),
-            # Anzahl Pässe auf der Diagonale (45 Grad), damit sie die Beschriftung "links" nicht überdeckt
-            radialaxis=dict(gridcolor=GRID, showticklabels=True, tickfont=dict(size=10, color=INK_SECONDARY), angle=45,
-                            tickangle=45),
-        ),
     )
     return fig
 

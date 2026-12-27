@@ -1,18 +1,8 @@
-"""Passrichtungen: durchschnittliche Richtung und Ampel nach Erfolgsquote.
-
-Ampel-Regel (statistisch, nachvollziehbar):
-- Vergleichsgruppe = Pässe aus derselben Zone in dieselbe Richtung (vorwärts / seitlich / rückwärts).
-  So wird ein Vorwärtspass nur mit anderen Vorwärtspässen verglichen, nicht mit sicheren Rückpässen.
-- Für jede Kategorie (z. B. "zur Mitte") wird die Erfolgsquote mit 95 %-Konfidenzintervall (Wilson) berechnet.
-- Grün: Intervall liegt ganz über der Quote der Vergleichsgruppe (signifikant besser).
-  Rot: Intervall liegt ganz darunter (signifikant schlechter). Gelb: kein klarer Unterschied.
-  Grau: weniger als MIN_PASSES Pässe, zu wenig für eine Aussage.
-"""
+"""Erfolg von Pässen: Erfolgsquote mit Unsicherheitsbereich (Wilson) pro Stufe, z. B. nach Druck oder Länge,
+und ob der nächste Pass des Empfängers ankommt."""
 
 import numpy as np
 import pandas as pd
-
-from src.config import MIN_PASSES
 
 # z-Wert für ein 95 %-Konfidenzintervall
 Z = 1.96
@@ -28,112 +18,7 @@ def wilson_interval(successes: int, n: int, z: float = Z) -> tuple[float, float]
     return center - half, center + half
 
 
-def traffic_light(low: float, high: float, reference: float, n: int) -> str:
-    """Ampelfarbe aus Konfidenzintervall und Vergleichsquote."""
-    if n < MIN_PASSES:
-        return "grau"
-    if low > reference:
-        return "grün"
-    if high < reference:
-        return "rot"
-    return "gelb"
-
-
-def pass_light(events: pd.DataFrame, squad: str, category: str = "passTowardCenter") -> pd.DataFrame:
-    """Ampel pro Zone, Richtung und Kategorie (Standard: zur Mitte / nach aussen / gleiche Breite).
-
-    Erwartet Events mit add_pass_features().
-    """
-    passes = events[(events.squadName == squad) & events.inPossession & events.passDirection.notna()
-                    & events[category].notna() & events.startZone.notna()]
-
-    rows = []
-    for (zone, direction), group in passes.groupby(["startZone", "passDirection"]):
-        # Erfolgsquote der Vergleichsgruppe (gleiche Zone, gleiche Richtung)
-        reference = group.passSuccess.astype(float).mean()
-
-        for value, part in group.groupby(category):
-            n, successes = len(part), int(part.passSuccess.astype(bool).sum())
-            low, high = wilson_interval(successes, n)
-            rows.append({
-                "Zone": int(zone),
-                "Richtung": direction,
-                "Kategorie": value,
-                "Pässe": n,
-                "Erfolg (%)": round(successes / n * 100, 1),
-                "Intervall (%)": f"{low * 100:.0f}-{high * 100:.0f}",
-                "Vergleich (%)": round(reference * 100, 1),
-                "Ampel": traffic_light(low, high, reference, n),
-            })
-    return pd.DataFrame(rows)
-
-
-# Wörter für die Klartext-Sätze der Ampel
-DIRECTION_WORDS = {"vorwärts": "Vorwärtspässe", "seitlich": "Seitliche Pässe", "rückwärts": "Rückpässe"}
-# Gleiche Wörter nach "bei allen ..." (Dativ)
-DIRECTION_DATIVE = {"vorwärts": "Vorwärtspässen", "seitlich": "seitlichen Pässen", "rückwärts": "Rückpässen"}
-CATEGORY_WORDS = {"zur Mitte": "zur Mitte", "nach aussen": "nach aussen", "gleiche Breite": "auf gleicher Breite"}
-LIGHT_DOTS = {"grün": "🟢", "rot": "🔴"}
-
-
-def light_sentences(light: pd.DataFrame) -> pd.DataFrame:
-    """Nur die klaren Befunde der Ampel (grün und rot) als Sätze, z. B.
-    "🟢 Vorwärtspässe nach aussen in Zone 2 kommen öfter an: 71 % von 318 Pässen, bei allen 801 Vorwärtspässen
-    in Zone 2 sind es 63 %."
-
-    Erwartet pass_light(). Sortiert nach Zone, dann grün vor rot, dann nach Grösse des Unterschieds.
-    Gelb (kein klarer Unterschied) und grau (zu wenige Pässe) werden nicht als Satz ausgegeben.
-    """
-    # Keine Pässe: leere Tabelle
-    if light.empty:
-        return pd.DataFrame(columns=["Zone", "Ampel", "Satz"])
-
-    # Grösse der Vergleichsgruppe: alle Pässe aus derselben Zone in dieselbe Richtung
-    light = light.assign(alle=light.groupby(["Zone", "Richtung"])["Pässe"].transform("sum"))
-
-    # Kurze Spaltennamen, damit sie im Text einfach zu verwenden sind
-    clear = light[light.Ampel.isin(["grün", "rot"])].rename(columns={"Erfolg (%)": "erfolg", "Vergleich (%)": "vergleich"})
-    clear["Unterschied"] = (clear.erfolg - clear.vergleich).abs()
-    clear = clear.sort_values(["Zone", "Ampel", "Unterschied"], ascending=[True, True, False])
-
-    rows = []
-    for item in clear.itertuples():
-        passes = DIRECTION_WORDS[item.Richtung]
-        more = "öfter" if item.Ampel == "grün" else "seltener"
-        rows.append({
-            "Zone": item.Zone,
-            "Ampel": item.Ampel,
-            "Satz": f"{LIGHT_DOTS[item.Ampel]} **{passes} {CATEGORY_WORDS[item.Kategorie]} in Zone {item.Zone}** "
-                    # Geschütztes Leerzeichen vor %, damit "92 %" nicht auf zwei Zeilen umbricht
-                    f"kommen {more} an: {item.erfolg:.0f}\u00a0% von {item.Pässe} Pässen, bei allen {item.alle} "
-                    f"{DIRECTION_DATIVE[item.Richtung]} in Zone {item.Zone} sind es {item.vergleich:.0f}\u00a0%.",
-        })
-    return pd.DataFrame(rows, columns=["Zone", "Ampel", "Satz"])
-
-
-def mean_direction(events: pd.DataFrame, squad: str) -> pd.DataFrame:
-    """Durchschnittliche Passrichtung pro Zone (Vektormittel der Winkel) und wie stark die Pässe streuen.
-
-    Konzentration R: 1 = alle Pässe in dieselbe Richtung, 0 = Richtungen gleichmässig verteilt.
-    Bei kleinem R sagt die durchschnittliche Richtung wenig aus.
-    """
-    passes = events[(events.squadName == squad) & events.inPossession & events.passAngle.notna() & events.startZone.notna()]
-
-    rows = []
-    for zone, group in passes.groupby("startZone"):
-        # Winkel als Vektoren mitteln (sonst wäre der Mittelwert von 350 und 10 Grad falsch 180)
-        radians = np.deg2rad(group.passAngle)
-        sin, cos = np.sin(radians).mean(), np.cos(radians).mean()
-        rows.append({
-            "Zone": int(zone),
-            "Pässe": len(group),
-            "Mittlere Richtung (Grad)": round(float(np.rad2deg(np.arctan2(sin, cos)) % 360)),
-            "Konzentration R": round(float(np.hypot(sin, cos)), 2),
-        })
-    return pd.DataFrame(rows)
-
-
-# ---------- Erfolg nach Druck, Länge und Winkel ----------
+# ---------- Erfolg nach Druck und Länge ----------
 
 # Stufen für Druck und Passlänge (PRESSURE_BINS, LENGTH_BINS) stehen in config.py
 
@@ -179,25 +64,3 @@ def add_receiver_next_pass(events: pd.DataFrame) -> pd.DataFrame:
     same_player = following.playerName == receiver.loc[passes.index]
     events["receiverNextPassSuccess"] = following.passSuccess.where(same_player)
     return events
-
-
-def angle_rose(passes: pd.DataFrame, sectors: int = 16) -> pd.DataFrame:
-    """Pässe pro Richtungs-Sektor (z. B. 16 Sektoren à 22.5 Grad) mit Erfolgsquote, für ein Rosendiagramm.
-
-    Sektor 0 liegt um 0 Grad (vorwärts), also von -11.25 bis +11.25 Grad.
-    """
-    data = passes[passes.passAngle.notna() & passes.passSuccess.notna()]
-    width = 360 / sectors
-    # Um eine halbe Sektorbreite verschieben, damit 0 Grad in der Mitte eines Sektors liegt
-    sector = ((data.passAngle + width / 2) % 360 // width).astype(int)
-
-    table = data.groupby(sector).agg(n=("passSuccess", "size"), success=("passSuccess", "mean"))
-    table = table.reindex(range(sectors), fill_value=0)
-    return pd.DataFrame({
-        "Richtung (Grad)": table.index * width,
-        "Pässe": table.n.astype(int).values,
-        "Anteil (%)": (table.n / max(len(data), 1) * 100).round(1).values,
-        "Erfolg (%)": (table.success.astype(float) * 100).round(1).values,
-        "Länge Median (m)": [round(float(data.passDistance[sector == s].median()), 1) if (sector == s).any() else np.nan
-                             for s in range(sectors)],
-    })

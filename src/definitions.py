@@ -33,11 +33,9 @@ def definitions_table() -> pd.DataFrame:
          "Diese Impect-Passarten heissen unter LONG_PASS_MIN hoher Ball, ab LONG_PASS_MIN langer Ball."),
         ("Pässe", "SET_PIECE_PASSES", config.SET_PIECE_PASSES,
          "Standards, die wie ein Pass nach Länge eingeteilt werden und als Versuch aus Zone 1 zählen."),
-        ("Pässe", "LENGTH_BINS", config.LENGTH_BINS, "Stufen für die Grafik Erfolg nach Passlänge."),
+        ("Pässe", "LENGTH_BINS", config.LENGTH_BINS, "Stufen für die Tabelle Erfolg nach Passlänge (Seite Pässe)."),
         ("Pässe", "FORWARD_MAX_DEG", config.FORWARD_MAX_DEG,
          "Ein Pass ist vorwärts bzw. rückwärts, wenn er höchstens so viele Grad von dieser Richtung abweicht."),
-        ("Pässe", "CENTER_TOLERANCE_M", config.CENTER_TOLERANCE_M,
-         "Zur Mitte bzw. nach aussen, wenn sich der Abstand zur Mittelachse um mindestens so viele Meter ändert."),
         ("Ballbesitz", "START_TYPES", config.START_TYPES, "Wie ein Ballbesitz beginnt: erste eigene Aktion."),
         ("Ballbesitz", "KEEPER_CATCH", config.KEEPER_CATCH,
          f"Sonst zählt das Event davor: Fang unseres Torhüters = \"{config.START_TYPE_KEEPER}\", Ball beim Gegner = "

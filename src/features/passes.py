@@ -1,11 +1,11 @@
 import numpy as np
 import pandas as pd
 
-from src.config import CENTER_TOLERANCE_M, FORWARD_MAX_DEG, PRESSURE_THRESHOLD
+from src.config import FORWARD_MAX_DEG, PRESSURE_THRESHOLD
 
 
 def add_pass_features(events: pd.DataFrame) -> pd.DataFrame:
-    """Passrichtung (vorwärts / seitlich / rückwärts) und ob ein Pass zur Mitte oder nach aussen geht."""
+    """Passrichtung (vorwärts / seitlich / rückwärts), Erfolg und Ausgang jedes Passes."""
     events = events.copy()
     is_pass = (events.actionType == "PASS") & events.passAngle.notna()
     angle = events.passAngle
@@ -16,15 +16,6 @@ def add_pass_features(events: pd.DataFrame) -> pd.DataFrame:
     events["passDirection"] = np.select(
         [is_pass & forward, is_pass & backward, is_pass],
         ["vorwärts", "rückwärts", "seitlich"],
-        default=None,
-    )
-
-    # Zur Mitte oder nach aussen: Abstand zur Mittelachse (y = 0) vorher und nachher
-    change = events.endAdjCoordinatesY.abs() - events.startAdjCoordinatesY.abs()
-    has_end = is_pass & events.endAdjCoordinatesY.notna()
-    events["passTowardCenter"] = np.select(
-        [has_end & (change <= -CENTER_TOLERANCE_M), has_end & (change >= CENTER_TOLERANCE_M), has_end],
-        ["zur Mitte", "nach aussen", "gleiche Breite"],
         default=None,
     )
 

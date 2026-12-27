@@ -82,9 +82,6 @@ LENGTH_LABELS = ["unter 10 m", "10-20 m", "20-30 m", "30-40 m", "40 m und mehr"]
 # Vorwärts bzw. rückwärts, wenn der Pass höchstens so viele Grad von dieser Richtung abweicht, sonst seitlich
 FORWARD_MAX_DEG = 45
 
-# Zur Mitte bzw. nach aussen, wenn sich der Abstand zur Mittelachse um mindestens so viele Meter ändert
-CENTER_TOLERANCE_M = 2
-
 
 # ---------- Ballbesitz: Start und Ende ----------
 

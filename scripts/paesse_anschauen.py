@@ -1,4 +1,4 @@
-"""Zeigt Passrichtung (vorwärts / seitlich / rückwärts, zur Mitte / nach aussen) und Ausgang der Pässe.
+"""Zeigt Passrichtung (vorwärts / seitlich / rückwärts) und Ausgang der Pässe.
 
 Start aus dem Projektordner: python -m scripts.paesse_anschauen
 """
@@ -22,16 +22,15 @@ squad = squads[choose("Team wählen:", squads)]
 passes = events[(events.squadName == squad) & events.inPossession & events.passDirection.notna()]
 
 # Beispiele
-columns = ["actionType", "passAngle", "passDirection", "startAdjCoordinatesY", "endAdjCoordinatesY", "passTowardCenter", "result"]
+columns = ["actionType", "passAngle", "passDirection", "startAdjCoordinatesY", "endAdjCoordinatesY", "result"]
 print(f"\n{len(passes)} Pässe. Beispiele:")
 print(passes[columns].head(10).to_string(index=False))
 
 # Anzahl und Erfolg pro Richtung und Zone
-for col in ["passDirection", "passTowardCenter"]:
-    table = passes.groupby(["startZone", col]).passSuccess.agg(pässe="size", erfolgreich="mean")
-    table["erfolgreich"] = (table.erfolgreich.astype(float) * 100).round(1)
-    print(f"\n{col} pro Zone (Anzahl und Erfolg in %):")
-    print(table.unstack(col))
+table = passes.groupby(["startZone", "passDirection"]).passSuccess.agg(pässe="size", erfolgreich="mean")
+table["erfolgreich"] = (table.erfolgreich.astype(float) * 100).round(1)
+print("\nPassrichtung pro Zone (Anzahl und Erfolg in %):")
+print(table.unstack("passDirection"))
 
 # Ausgang der Pässe: angekommen, unter Druck, beim Gegner, ins Aus, geblockt
 print("\nAusgang der Pässe pro Zone (Anzahl):")

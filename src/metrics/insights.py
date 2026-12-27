@@ -94,22 +94,6 @@ def pass_metrics(passes: pd.DataFrame) -> list[tuple[str, float, int]]:
         ("Lange Bälle", percent(long.passSuccess), len(long)),
     ]
 
-
-# ---------- Ampel ----------
-
-def light_sentence(light: pd.DataFrame) -> str:
-    """Satz: Wie viele unserer Pässe gehören zu roten bzw. grünen Passarten? Erwartet pass_light()."""
-    # Ohne Passart mit genug Pässen (grau = zu wenige) gibt es weder grün noch rot: keine Aussage
-    judged = light[light.Ampel != "grau"] if not light.empty else light
-    if judged.empty:
-        return f"Für die Ampel gibt es zu wenige Pässe (nötig sind {MIN_COUNT} pro Passart)."
-    total = int(light["Pässe"].sum())
-    red = light.loc[light.Ampel == "rot", "Pässe"].sum() / total * 100
-    green = light.loc[light.Ampel == "grün", "Pässe"].sum() / total * 100
-    return (f"Von {total} Pässen gehören **{green:.0f}\u00a0%** zu grünen Passarten (kommen öfter an als üblich) "
-            f"und **{red:.0f}\u00a0%** zu roten (kommen seltener an).")
-
-
 # ---------- Saisonverlauf ----------
 
 def season_sentence(table: pd.DataFrame) -> str:

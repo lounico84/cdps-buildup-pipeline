@@ -83,29 +83,20 @@ Ein Pass ist **angekommen**, wenn Impect ihn als erfolgreich meldet (`SUCCESS`):
 Umkämpfte Bälle (`NEUTRAL`) zählen nicht als angekommen, auch wenn danach ein Mitspieler den Ball hat.
 Angekommen sagt nichts darüber, wie wertvoll der Pass war.
 
-## Ampel
-
-Vergleicht Pässe mit ähnlichen Pässen: gleiche Zone und gleiche Richtung (vorwärts, seitlich, rückwärts).
-Innerhalb dieser Gruppe wird geschaut, ob Pässe **zur Mitte**, **nach aussen** oder **auf gleicher Breite** öfter
-oder seltener ankommen.
-
-- 🟢 **grün**: kommt klar öfter an als die Gruppe
-- 🔴 **rot**: kommt klar seltener an
-- **grau**: kein klarer Unterschied, oder weniger als 30 Pässe (zu wenig für eine Aussage)
-
-In der Grafik gibt es pro Zone einen Balken pro Passart. Der schwarze Strich zeigt die Gruppe: alle Pässe aus dieser
-Zone in dieselbe Richtung.
-
-„Klar“ heisst: Auch der ungünstigste Wert im Unsicherheitsbereich liegt noch über bzw. unter der Gruppe.
-Es werden bis zu 27 Passarten geprüft. Darum kann etwa ein grüner oder roter Befund reiner Zufall sein:
-Befunde im Video prüfen.
-
 ## Passrichtung
 
 Der Winkel eines Passes: 0 Grad = vorwärts, 90 = links, 180 = rückwärts, 270 = rechts (aus Sicht des Teams mit Ball).
-Die **mittlere Richtung** ist der Durchschnitt aller Winkel (Vektormittel). Die **Konzentration R** sagt, wie
-einheitlich die Pässe sind: 1 = alle in dieselbe Richtung, 0 = gleichmässig in alle Richtungen. Bei kleinem R sagt
-die mittlere Richtung wenig aus.
+Daraus werden drei Richtungen:
+
+- **vorwärts**: höchstens 45 Grad von vorwärts entfernt
+- **rückwärts**: höchstens 45 Grad von rückwärts entfernt
+- **seitlich**: alles dazwischen
+
+## Druck auf den Empfänger
+
+Der Druck des Gegners bei der Ballannahme nach einem angekommenen Pass. Die Grafik zeigt, ob der **nächste Pass des
+Empfängers** ankommt. Das zählt nur, wenn der Empfänger selbst weiterspielt. Verliert er den Ball vorher oder
+schiesst er, zählt der Pass nicht.
 
 ## Unsicherheitsbereich
 

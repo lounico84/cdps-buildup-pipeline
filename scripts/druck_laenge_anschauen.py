@@ -1,19 +1,19 @@
-"""Zeigt Erfolg nach Druck (Passgeber und Empfänger), nach Passlänge und das Rosendiagramm der Passrichtungen.
+"""Zeigt Erfolg nach Druck (Passgeber und Empfänger) und nach Passlänge.
 
 Start aus dem Projektordner: python -m scripts.druck_laenge_anschauen
-Die Tabellen werden ausgegeben, die Grafiken als HTML gespeichert und das Rosendiagramm im Browser geöffnet.
+Die Tabellen werden ausgegeben, die Grafiken als HTML gespeichert und Druck auf den Empfänger im Browser geöffnet.
 """
 
 import webbrowser
 
 import pandas as pd
 
-from src.config import DATA_PROCESSED
+from src.config import DATA_PROCESSED, LENGTH_BINS, LENGTH_LABELS, PRESSURE_BINS, PRESSURE_LABELS
 from src.ingestion.impect_api import read_local_events
 from src.menu import choose, choose_local_match
-from src.metrics.passes import add_receiver_next_pass, angle_rose, success_by
+from src.metrics.passes import add_receiver_next_pass, success_by
 from src.preprocessing.prepare import prepare_events
-from src.visualization.charts import overall_success, plot_angle_rose, plot_success_bars
+from src.visualization.charts import overall_success, plot_success_bars
 from src.visualization.passes import own_passes
 
 pd.set_option("display.width", 200)
@@ -34,7 +34,6 @@ print(f"\n{len(passes)} Pässe, {reference:.1f} % angekommen")
 passer = success_by(passes, "pressure", PRESSURE_BINS, PRESSURE_LABELS)
 receiver = success_by(passes, "receptionPressure", PRESSURE_BINS, PRESSURE_LABELS, success="receiverNextPassSuccess")
 length = success_by(passes, "passDistance", LENGTH_BINS, LENGTH_LABELS)
-rose = angle_rose(passes)
 
 print("\nDruck auf den Passgeber -> kommt der Pass an?")
 print(passer.to_string(index=False))
@@ -44,8 +43,6 @@ print(f"({passes.receiverNextPassSuccess.notna().sum()} von {passes.receptionPre
 print(receiver.to_string(index=False))
 print("\nPasslänge -> kommt der Pass an?")
 print(length.to_string(index=False))
-print("\nPassrichtung (0 = vorwärts, 90 = links, 180 = rückwärts, 270 = rechts):")
-print(rose.to_string(index=False))
 
 # Grafiken als HTML speichern
 folder = DATA_PROCESSED / "grafiken"
@@ -56,7 +53,6 @@ figures = {
     "druck_empfaenger": plot_success_bars(receiver, "Druck auf den Empfänger", "Kommt sein nächster Pass an?",
                                           "Druck bei der Ballannahme", reference),
     "passlaenge": plot_success_bars(length, "Passlänge", squad, "Passlänge", reference),
-    "passrichtung": plot_angle_rose(rose, squad),
 }
 print("\nGespeichert:")
 for key, figure in figures.items():
@@ -64,5 +60,5 @@ for key, figure in figures.items():
     figure.write_html(path, include_plotlyjs="cdn")
     print(f"  {path}")
 
-# Rosendiagramm im Browser öffnen
-webbrowser.open((folder / f"{name}_passrichtung.html").as_uri())
+# Druck auf den Empfänger im Browser öffnen
+webbrowser.open((folder / f"{name}_druck_empfaenger.html").as_uri())
