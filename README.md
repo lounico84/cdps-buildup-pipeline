@@ -9,7 +9,7 @@ Eine Pipeline für Impect-Eventdaten und ein Dashboard für den Trainer der FC S
 
 - **Spielaufbau:** Wie viele Ballbesitze ab Zone 1 erreichen Zone 2 und Zone 3, über welche Seite, mit welchen Pässen?
 - **Gegnerdruck:** Wo, wann und auf welcher Höhe setzt uns der Gegner unter Druck, und was heisst das für den Aufbau?
-- **Offensiv und Transition:** Geordneter Aufbau gegenüber Umschalten nach Ballgewinn.
+- **Offensiv und Transition:** Geordneter Start gegenüber Start nach Ballgewinn.
 
 ![Dashboard (künstliches Testspiel)](docs/bilder/dashboard.png)
 
@@ -44,7 +44,7 @@ Farben: wir blau, Gegner grau, Druck orange, grün und rot nur für gut und schl
 | Übersicht | Trainer | Zone 2 und Zone 3 erreicht als Satz und Kennzahlen (bei einem Spiel mit Unterschied zum Saisonschnitt), Trichter Start in Zone 1, Zone 2, Zone 3 |
 | Saisonverlauf | Trainer | Zone 2 und Zone 3 erreicht pro Spiel, mit Resultat |
 | Gegnerdruck | Trainer | Wo wir unter Druck kommen, Vergleich hohes Pressing, wann der erste Druck kommt, Druckhöhe pro Gegner |
-| Spielaufbau | Trainer | Nur Ballbesitze ab Zone 1, auch von Zone 2 in Zone 3: Offensiv gegenüber Transition als Satz, Schalter Alle, Offensiv, Transition, Kennzahl kontrollierter Aufbau, Versuche pro Aktion raus aus Zone 1 und von Zone 2 in Zone 3, Satz zum geduldigen Aufbau, Seiten aus Zone 1 und von Zone 2 in Zone 3, Starttyp als Tabelle |
+| Spielaufbau | Trainer | Nur Ballbesitze ab Zone 1, auch von Zone 2 in Zone 3: geordneter Start gegenüber Ballgewinn als Satz, Schalter Alle, Geordnet, Nach Ballgewinn, Kennzahl kontrollierter Aufbau, Versuche pro Aktion raus aus Zone 1 und von Zone 2 in Zone 3, Satz zum geduldigen Aufbau, Seiten aus Zone 1 und von Zone 2 in Zone 3, Starttyp als Tabelle |
 | Pässe | Trainer | Pässe aus Zone 1, 2 oder 3: wo sie enden und wie viele ankommen, Filter Passrichtung, Passströme, alle Pässe als Pfeile, Erfolg nach Druck auf den Passgeber und auf den Empfänger |
 | Szenen | Trainer, Video | Wege von Zone 1 bis Zone 3 mit Ergebnis und erstem Versuch, gefährliche Ballverluste, mit Minute, als CSV |
 | Definitionen und Glossar | Hilfe | Alle Begriffe und alle Werte aus `src/config.py` |

@@ -1,5 +1,7 @@
 import pandas as pd
 
+from src.config import START_TYPE_REGAIN
+
 # Impect-Phasen in Begriffen, die Coaches verstehen
 PHASE_LABELS = {
     "IN_POSSESSION": "Offensiv",
@@ -7,6 +9,14 @@ PHASE_LABELS = {
     "SECOND_BALL": "Zweiter Ball",
     "SET_PIECE": "Standard",
 }
+
+
+def after_regain(sequences: pd.DataFrame) -> pd.Series:
+    """True für Ballbesitze, die nach einem Ballgewinn beginnen (Transition), False für geordneten Start (Offensiv).
+
+    Einzige Stelle für diese Trennung: Seite Spielaufbau, Satz dazu und Grundlage für den ersten Druck.
+    """
+    return sequences.startType == START_TYPE_REGAIN
 
 
 def buildup_from_zone1(sequences: pd.DataFrame, by_phase: bool = True) -> pd.DataFrame:

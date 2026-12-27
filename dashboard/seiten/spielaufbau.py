@@ -7,14 +7,12 @@ from dashboard.blocks import show_chart, show_table
 from src.config import MIN_PASSES, POSSESSION_MIN_PASSES
 from src.events.possession import add_control
 from src.helpers import percent_text
-from src.metrics.insights import patience_sentence, phase_sentence, side_sentence
+from src.metrics.buildup import after_regain
+from src.metrics.insights import patience_sentence, side_sentence, start_sentence
 from src.metrics.routes import total_over_matches
 from src.metrics.season import start_type_table
 from src.visualization.buildup import plot_side_panel
 from src.visualization.charts import plot_attempts
-
-# Impect-Phase zu jedem Wert des Schalters
-PHASES = {"Offensiv": "IN_POSSESSION", "Transition": "ATTACKING_TRANSITION"}
 
 
 @st.cache_data
@@ -34,14 +32,16 @@ sequences = control_for(st.session_state.folder_name, st.session_state.match_id,
                         st.session_state.sequences)
 sequences = sequences[sequences.startZone == 1]
 
-# Frage und Vergleich Offensiv gegenüber Transition (immer mit beiden Phasen, vor dem Schalter)
+# Frage und Vergleich geordneter Start gegenüber Ballgewinn (immer mit beiden Gruppen, vor dem Schalter)
 st.header("Wie kommen wir raus aus Zone 1 und in Zone 3?")
-st.markdown(phase_sentence(sequences, squad))
+st.markdown(start_sentence(sequences, squad))
 
-# Schalter für die Phase: filtert alles darunter
-choice = st.radio("Phase", ["Alle", "Offensiv", "Transition"], horizontal=True)
-if choice != "Alle":
-    sequences = sequences[sequences.phase == PHASES[choice]]
+# Schalter für den Start des Ballbesitzes: filtert alles darunter
+choice = st.radio("Start des Ballbesitzes", ["Alle", "Geordnet", "Nach Ballgewinn"], horizontal=True)
+if choice == "Geordnet":
+    sequences = sequences[~after_regain(sequences)]
+elif choice == "Nach Ballgewinn":
+    sequences = sequences[after_regain(sequences)]
 
 # Kennzahl: Anteil der eigenen Ballbesitze ab Zone 1 mit kontrolliertem Aufbau
 own_zone1 = sequences[sequences.squadName == squad]

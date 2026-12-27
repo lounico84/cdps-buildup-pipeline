@@ -1,11 +1,12 @@
-"""Tests für die Kennzahlen: Unsicherheitsbereich (Wilson), Pässe aus Zone 1 und geduldiger Aufbau."""
+"""Tests für die Kennzahlen: Unsicherheitsbereich (Wilson), Pässe aus Zone 1, geduldiger Aufbau und Start."""
 
 import math
 
 import pandas as pd
 import pytest
 
-from src.metrics.insights import MIN_COUNT, pass_metrics, patience_sentence, zone_pass_sentence
+from src.metrics.buildup import after_regain
+from src.metrics.insights import MIN_COUNT, pass_metrics, patience_sentence, start_sentence, zone_pass_sentence
 from src.metrics.passes import wilson_interval
 
 
@@ -72,3 +73,24 @@ def test_patience_sentence_patient_against_direct():
     few = pd.DataFrame(zone1_sequences(3, MIN_COUNT - 1, 5) + zone1_sequences(0, 50, 10))
     assert "zu wenige" in patience_sentence(few, "Team A")
     assert f"{MIN_COUNT - 1} mit 3 oder mehr Pässen und 50 ohne Pass" in patience_sentence(few, "Team A")
+
+
+def test_after_regain_only_start_type_counts():
+    """Nach Ballgewinn hängt nur am Start des Ballbesitzes, nicht an der Impect-Phase."""
+    sequences = pd.DataFrame({"startType": ["Nach Ballgewinn", "Abstoss", "Einwurf"],
+                              "phase": ["IN_POSSESSION", "ATTACKING_TRANSITION", "IN_POSSESSION"]})
+    assert after_regain(sequences).tolist() == [True, False, False]
+
+
+def test_start_sentence_ordered_against_regain():
+    """Der Satz vergleicht geordneten Start mit Start nach Ballgewinn, unter MIN_COUNT pro Gruppe nur ein Hinweis."""
+    rows = ([{"squadName": "Team A", "startZone": 1, "startType": "Abstoss", "reachedZone3": i < 12} for i in range(40)]
+            + [{"squadName": "Team A", "startZone": 1, "startType": "Nach Ballgewinn", "reachedZone3": i < 10}
+               for i in range(50)]
+            # Start in Zone 2 zählt nicht
+            + [{"squadName": "Team A", "startZone": 2, "startType": "Abstoss", "reachedZone3": True}])
+    sequences = pd.DataFrame(rows)
+    assert start_sentence(sequences, "Team A") == ("Bei **geordnetem Start** kommen 30\u00a0% von 40 Ballbesitzen ab "
+                                                   "Zone 1 bis Zone 3, **nach Ballgewinn** 20\u00a0% von 50.")
+    few = sequences[(sequences.startType == "Abstoss")].head(MIN_COUNT - 1)
+    assert "zu wenige" in start_sentence(pd.concat([few, sequences[sequences.startType != "Abstoss"]]), "Team A")

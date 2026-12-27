@@ -3,7 +3,8 @@
 import numpy as np
 import pandas as pd
 
-from src.config import PRESSURE_TIME_BINS, PRESSURE_TIME_LABELS, START_TYPE_ORDER, START_TYPE_REGAIN
+from src.config import PRESSURE_TIME_BINS, PRESSURE_TIME_LABELS, START_TYPE_ORDER
+from src.metrics.buildup import after_regain
 from src.metrics.scenes import match_labels
 
 # Namen der zwei Seiten in der Tabelle zum Starttyp
@@ -65,8 +66,7 @@ def pressure_time_base(sequences: pd.DataFrame, squad: str) -> pd.DataFrame:
 
     Nach einem Ballgewinn zählt schon die Balleroberung als Druck, darum fallen diese Ballbesitze weg.
     """
-    return sequences[(sequences.squadName == squad) & (sequences.startZone == 1)
-                     & (sequences.startType != START_TYPE_REGAIN)]
+    return sequences[(sequences.squadName == squad) & (sequences.startZone == 1) & ~after_regain(sequences)]
 
 
 def pressure_time_table(base: pd.DataFrame) -> pd.DataFrame:

@@ -6,7 +6,7 @@ Bei zu wenigen Daten gibt es statt einer Aussage einen Hinweis.
 import pandas as pd
 
 from src.config import HIGH_PRESS_METRES, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES
-from src.metrics.buildup import PHASE_LABELS
+from src.metrics.buildup import after_regain
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
@@ -40,17 +40,16 @@ def overview_sentence(rates: dict) -> str:
 
 # ---------- Spielaufbau ----------
 
-def phase_sentence(sequences: pd.DataFrame, squad: str) -> str:
-    """Satz: Offensiv (eigener Aufbau) gegenüber Transition (nach Ballgewinn), Anteil bis Zone 3."""
+def start_sentence(sequences: pd.DataFrame, squad: str) -> str:
+    """Satz: geordneter Start gegenüber Start nach Ballgewinn, Anteil bis Zone 3 (Trennung in after_regain)."""
     zone1 = sequences[(sequences.squadName == squad) & (sequences.startZone == 1)]
-    offensive = zone1[zone1.phase == "IN_POSSESSION"]
-    transition = zone1[zone1.phase == "ATTACKING_TRANSITION"]
-    if min(len(offensive), len(transition)) < MIN_COUNT:
-        return (f"Für den Vergleich Offensiv gegenüber Transition gibt es zu wenige Ballbesitze ab Zone 1: "
-                f"{len(offensive)} im Offensivspiel und {len(transition)} nach Ballgewinn, nötig sind je {MIN_COUNT}.")
-    return (f"Im **{PHASE_LABELS['IN_POSSESSION']}spiel** kommen {share(offensive.reachedZone3.mean())} von "
-            f"{len(offensive)} Ballbesitzen ab Zone 1 bis Zone 3, nach Ballgewinn "
-            f"(**{PHASE_LABELS['ATTACKING_TRANSITION']}**) {share(transition.reachedZone3.mean())} von {len(transition)}.")
+    regain = after_regain(zone1)
+    ordered, transition = zone1[~regain], zone1[regain]
+    if min(len(ordered), len(transition)) < MIN_COUNT:
+        return (f"Für den Vergleich geordneter Start gegenüber Ballgewinn gibt es zu wenige Ballbesitze ab Zone 1: "
+                f"{len(ordered)} mit geordnetem Start und {len(transition)} nach Ballgewinn, nötig sind je {MIN_COUNT}.")
+    return (f"Bei **geordnetem Start** kommen {share(ordered.reachedZone3.mean())} von {len(ordered)} Ballbesitzen "
+            f"ab Zone 1 bis Zone 3, **nach Ballgewinn** {share(transition.reachedZone3.mean())} von {len(transition)}.")
 
 
 def patience_sentence(sequences: pd.DataFrame, squad: str) -> str:

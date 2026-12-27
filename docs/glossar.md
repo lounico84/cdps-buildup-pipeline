@@ -81,12 +81,16 @@ nach vorne, aber das Team kann ihn dort nicht halten.
 
 ## Offensiv und Transition
 
-Die Spielphase kommt von Impect und gilt für den ganzen Ballbesitz (die häufigste Phase seiner Aktionen):
+Das Dashboard trennt nach dem **Start des Ballbesitzes**:
 
-- **Offensiv** (`IN_POSSESSION`): geordneter eigener Ballbesitz, z. B. Aufbau nach Abstoss
-- **Transition** (`ATTACKING_TRANSITION`): Umschalten direkt nach einem Ballgewinn, der Gegner ist noch nicht geordnet
+- **Geordnet** (entspricht dem Offensivspiel): alle Starts ausser Nach Ballgewinn, z. B. Abstoss, Torhüter oder
+  Einwurf
+- **Nach Ballgewinn** (entspricht der Transition): Wir gewinnen den Ball, der Gegner ist noch nicht geordnet
 
-Daneben gibt es **Zweiter Ball** (`SECOND_BALL`) und **Standard** (`SET_PIECE`).
+Warum der Start und nicht die häufigste Impect-Phase? Der Start ist eindeutig und im Video sofort zu erkennen. Die
+häufigste Phase kippt bei längeren Ballbesitzen: Ein Konter nach Ballgewinn wird mit jeder weiteren Aktion zum
+Offensivspiel. Ausserdem gehört so jeder Ballbesitz zu einer Gruppe, auch Zweiter Ball und Standard. Die
+Impect-Phase bleibt in den Daten (Spalte `phase`), zählt im Dashboard aber nicht mehr.
 
 ## Angekommen
 

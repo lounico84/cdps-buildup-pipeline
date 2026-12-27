@@ -21,6 +21,7 @@ Die Werte in Klammern beziehen sich auf die FC St. Gallen U21, Saison 26/27 (12 
 | 10 | Angekommen | Nur Impect `SUCCESS`, umkämpfte Bälle (`NEUTRAL`) zählen nicht | Ist ein umkämpfter Ball, den danach ein Mitspieler hat, für den Trainer angekommen? | `src/features/passes.py` |
 | 11 | Mindestanzahl | Unter 30 Pässen oder Ballbesitzen keine Aussage | Reicht 30, oder lieber strenger (z. B. 50)? | `MIN_PASSES` |
 | 12 | Szenenliste | Vorgewählt: alle Wege von Zone 1 bis Zone 3 mit Ergebnis Abschluss, Ballverlust oder Unterbruch (Saison: etwa 15 Szenen pro Spiel). Dazu wählbar: gefährliche Ballverluste in Zone 1 oder 2 unter Druck | Passt die Menge fürs Video? Mit den gefährlichen Ballverlusten sind es etwa 28 Szenen pro Spiel | `SCENE_LOSS_ZONES` |
+| 13 | Geordnet und nach Ballgewinn | Getrennt nach dem Start des Ballbesitzes: Nach Ballgewinn = Transition, alle anderen Starts = geordnet (Offensiv). Nicht nach der häufigsten Impect-Phase | Deckt sich „nach Ballgewinn“ mit dem, was der Trainer Umschalten nennt? (Saison ab Zone 1: 330 geordnet, 373 nach Ballgewinn) | `START_TYPE_REGAIN` |
 
 ## Dashboard
 
