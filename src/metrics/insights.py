@@ -7,6 +7,7 @@ import pandas as pd
 
 from src.config import HIGH_PRESS_METRES, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES
 from src.metrics.buildup import PHASE_LABELS
+from src.metrics.routes import exit_by_patience, total_over_matches
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
@@ -41,6 +42,23 @@ def phase_sentence(sequences: pd.DataFrame, squad: str) -> str:
     return (f"Im **{PHASE_LABELS['IN_POSSESSION']}spiel** kommen {share(offensive.reachedZone3.mean())} von "
             f"{len(offensive)} Ballbesitzen ab Zone 1 bis Zone 3, nach Ballgewinn "
             f"(**{PHASE_LABELS['ATTACKING_TRANSITION']}**) {share(transition.reachedZone3.mean())} von {len(transition)}.")
+
+
+def patience_sentence(sequences: pd.DataFrame, squad: str) -> str:
+    """Satz: Zone 3 erreicht mit 3 oder mehr Pässen in Zone 1 vor dem ersten Versuch gegenüber keinem Pass."""
+    own = sequences[sequences.squadName == squad]
+    totals = total_over_matches(exit_by_patience(own), "Aufbau").set_index("Aufbau")
+    patient = totals.loc["Gepflegt (3+ Pässe)"] if "Gepflegt (3+ Pässe)" in totals.index else None
+    direct = totals.loc["Direkt (0 Pässe)"] if "Direkt (0 Pässe)" in totals.index else None
+    n_patient = 0 if patient is None else int(patient.Ballbesitze)
+    n_direct = 0 if direct is None else int(direct.Ballbesitze)
+    if min(n_patient, n_direct) < MIN_COUNT:
+        return (f"Für den Vergleich geduldiger gegenüber direktem Aufbau gibt es zu wenige Ballbesitze ab Zone 1: "
+                f"{n_patient} mit 3 oder mehr Pässen und {n_direct} ohne Pass vor dem ersten Versuch, "
+                f"nötig sind je {MIN_COUNT}.")
+    return (f"Mit **3 oder mehr Pässen** in Zone 1 vor dem ersten Versuch nach vorne kommen "
+            f"{share(patient.zone3 / n_patient)} von {n_patient} Ballbesitzen bis Zone 3, **ohne Pass** "
+            f"{share(direct.zone3 / n_direct)} von {n_direct}.")
 
 
 def side_sentence(sequences: pd.DataFrame, squad: str) -> str:

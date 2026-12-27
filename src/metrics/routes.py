@@ -91,3 +91,15 @@ def zone3_by_action(sequences: pd.DataFrame, by_phase: bool = False) -> pd.DataF
     """Mit welcher Aktion versucht ein Team von Zone 2 in Zone 3 zu kommen? Nur Ballbesitze mit Ball in Zone 2."""
     in_zone2 = sequences[sequences.inZone2]
     return route_table(in_zone2, "zone3EntryCategory", "Aktion", "Kein Versuch in Zone 3", "zone3EntrySuccess", by_phase)
+
+
+def total_over_matches(table: pd.DataFrame, label: str) -> pd.DataFrame:
+    """Summe über alle Spiele: pro Route Anzahl Ballbesitze, davon Versuch geklappt und danach Zone 3 erreicht.
+
+    Erwartet das Ergebnis einer der Funktionen oben (eine Zeile pro Spiel und Route). label: z. B. "Aktion".
+    """
+    table = table.copy()
+    # Prozente pro Spiel zurück in Anzahlen (gerundet, weil die Prozente auf eine Stelle gerundet sind)
+    table["klappt"] = (table.Ballbesitze * table["Versuch erfolgreich (%)"].fillna(0) / 100).round()
+    table["zone3"] = (table.Ballbesitze * table["Danach Zone 3 erreicht (%)"] / 100).round()
+    return table.groupby(label)[["Ballbesitze", "klappt", "zone3"]].sum().astype(int).reset_index()

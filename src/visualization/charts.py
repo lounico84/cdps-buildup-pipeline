@@ -1,10 +1,9 @@
-"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Starttyp, Erfolg nach Druck."""
+"""Diagramme ohne Spielfeld mit Plotly: Saisonverlauf, Gegnerdruck pro Spiel, Versuche pro Aktion, Erfolg nach Druck."""
 
 import pandas as pd
 import plotly.graph_objects as go
 
-from src.config import MIN_PASSES
-from src.metrics.season import THEM, US
+from src.config import ACTION_CATEGORIES, MIN_PASSES
 from src.visualization.style import (
     BLUE, DARK_BLUE, GREY, GRID, INK, INK_SECONDARY, OPPONENT, RESULT_STYLE, SURFACE, apply_layout,
     bar_height,
@@ -70,28 +69,43 @@ def plot_match_bars(table: pd.DataFrame, column: str, title: str, info: str, uni
     return fig
 
 
-def plot_start_types(table: pd.DataFrame, column: str, zone: int) -> go.Figure:
-    """Pro Starttyp: Anteil der Ballbesitze ab Zone 1, die diese Zone erreichen. Wir blau, Gegner grau.
+def plot_attempts(totals: pd.DataFrame, missing: str, title: str, info: str) -> go.Figure:
+    """Versuche pro Aktion als liegende Balken: Länge = Anzahl Versuche, blau klappt, hellgrau klappt nicht.
 
-    Liegende Balken, Wert und n daneben. Erwartet start_type_table(). column: "zone2" oder "zone3".
+    Am Balken Quote und n, unter MIN_PASSES Versuchen nur n. Ballbesitze ohne Versuch (missing) als grauer
+    Balken zuunterst. Reihenfolge wie ACTION_CATEGORIES. Erwartet total_over_matches() mit label "Aktion".
     """
+    # Feste Reihenfolge, "kein Versuch" zuunterst
+    order = [a for a in ACTION_CATEGORIES + [missing] if a in set(totals.Aktion)]
+    totals = totals.set_index("Aktion").loc[order].reset_index()
+    tried = totals.Aktion != missing
+    fails = totals.Ballbesitze - totals.klappt
+    # Kurzer Name für den grauen Balken, damit er neben dem schmalen Diagramm Platz hat
+    labels = totals.Aktion.where(tried, "Kein Versuch")
+
+    # Text am Balken: Quote und n, bei wenigen Versuchen und ohne Versuch nur n
+    texts = [f"{k / n * 100:.0f} % | n={n}" if t and n >= MIN_PASSES else f"n={n}"
+             for k, n, t in zip(totals.klappt, totals.Ballbesitze, tried)]
+
     fig = go.Figure()
-    for side, color in [(US, BLUE), (THEM, OPPONENT)]:
-        part = table[table.Seite == side]
-        fig.add_trace(go.Bar(
-            y=part.startType.astype(str), x=part[column], orientation="h", name="Wir" if side == US else "Gegner",
-            marker=dict(color=color, cornerradius=4),
-            text=[f"{v:.0f} % | n={n}" for v, n in zip(part[column], part.n)], textposition="outside",
-            textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
-            hovertemplate="%{y}<br>%{x:.0f} % erreichen Zone " + str(zone) + "<extra></extra>",
-        ))
-    # Höhe nach Anzahl Balken (zwei pro Starttyp). Keine Legende: der Untertitel nennt die Farben
-    apply_layout(fig, f"Zone {zone} erreicht nach Start des Ballbesitzes",
-                 "Ballbesitze ab Zone 1 | wir blau, Gegner grau | n = Anzahl Ballbesitze",
-                 bar_height(2 * table.startType.nunique()), right=90)
-    fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08, showlegend=False,
-                      xaxis=dict(range=[0, 100], ticksuffix=" %", showgrid=True, gridcolor=GRID),
-                      # Erster Starttyp oben, Wir über Gegner
+    # Blau: Versuch klappt (bei "kein Versuch" 0)
+    fig.add_trace(go.Bar(
+        y=labels, x=totals.klappt.where(tried, 0), orientation="h", marker=dict(color=BLUE),
+        customdata=totals.Ballbesitze, hovertemplate="%{y}<br>%{x} von %{customdata} klappen<extra></extra>",
+    ))
+    # Hellgrau: Versuch klappt nicht. "Kein Versuch" ganzer Balken in dunklerem Grau, Text am Ende
+    fig.add_trace(go.Bar(
+        y=labels, x=fails.where(tried, totals.Ballbesitze), orientation="h",
+        marker=dict(color=[GREY if t else OPPONENT for t in tried], cornerradius=4),
+        text=texts, textposition="outside", textfont=dict(color=INK_SECONDARY, size=11), cliponaxis=False,
+        customdata=totals.Ballbesitze,
+        hovertext=["klappen nicht" if t else "Ballbesitze ohne Versuch" for t in tried],
+        hovertemplate="%{y}<br>%{x} %{hovertext}<extra></extra>",
+    ))
+    apply_layout(fig, title, info, bar_height(len(totals)), right=90)
+    fig.update_layout(barmode="stack", bargap=0.3, showlegend=False,
+                      # Wenige Zahlen auf der Achse, damit sie im schmalen Diagramm waagrecht bleiben
+                      xaxis=dict(showgrid=True, gridcolor=GRID, rangemode="tozero", nticks=4, tickangle=0),
                       yaxis=dict(autorange="reversed", showgrid=False, automargin=True, ticksuffix="  "))
     return fig
 

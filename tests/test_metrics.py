@@ -1,11 +1,11 @@
-"""Tests für die Kennzahlen: Unsicherheitsbereich (Wilson) und Pässe aus Zone 1."""
+"""Tests für die Kennzahlen: Unsicherheitsbereich (Wilson), Pässe aus Zone 1 und geduldiger Aufbau."""
 
 import math
 
 import pandas as pd
 import pytest
 
-from src.metrics.insights import MIN_COUNT, pass_metrics, zone_pass_sentence
+from src.metrics.insights import MIN_COUNT, pass_metrics, patience_sentence, zone_pass_sentence
 from src.metrics.passes import wilson_interval
 
 
@@ -50,3 +50,25 @@ def test_pass_metrics_zone2_zone3_long():
     assert [(label, value, n) for label, value, n in metrics] == [
         ("In Zone 2", 50.0, 30), ("In Zone 3", 0.0, 10), ("Lange Bälle", 0.0, 10),
     ]
+
+
+def zone1_sequences(passes: int, count: int, reached: int, match_id: int = 1) -> list[dict]:
+    """So viele Ballbesitze ab Zone 1 mit gleich vielen Pässen vor dem ersten Versuch, davon reached bis Zone 3."""
+    return [{"matchId": match_id, "sequenceIndex": i, "squadName": "Team A", "startZone": 1, "phase": "IN_POSSESSION",
+             "passesBeforeExit": passes, "exitSuccess": True, "exitDirectToZone3": False, "reachedZone3": i < reached}
+            for i in range(count)]
+
+
+def test_patience_sentence_patient_against_direct():
+    """Der Satz vergleicht 3 oder mehr Pässe vor dem ersten Versuch mit keinem Pass, auch über mehrere Spiele."""
+    # Geduldig: 40 Ballbesitze in zwei Spielen, 20 bis Zone 3. Direkt: 50, davon 10 bis Zone 3
+    sequences = pd.DataFrame(zone1_sequences(3, 20, 12, match_id=1) + zone1_sequences(5, 20, 8, match_id=2)
+                             + zone1_sequences(0, 50, 10) + zone1_sequences(1, 10, 10))
+    sentence = patience_sentence(sequences, "Team A")
+    assert sentence == ("Mit **3 oder mehr Pässen** in Zone 1 vor dem ersten Versuch nach vorne kommen 50\u00a0% von "
+                        "40 Ballbesitzen bis Zone 3, **ohne Pass** 20\u00a0% von 50.")
+
+    # Zu wenige Ballbesitze in einer Gruppe: nur ein Hinweis mit beiden Anzahlen
+    few = pd.DataFrame(zone1_sequences(3, MIN_COUNT - 1, 5) + zone1_sequences(0, 50, 10))
+    assert "zu wenige" in patience_sentence(few, "Team A")
+    assert f"{MIN_COUNT - 1} mit 3 oder mehr Pässen und 50 ohne Pass" in patience_sentence(few, "Team A")
