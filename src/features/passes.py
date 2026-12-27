@@ -36,10 +36,6 @@ def add_pass_features(events: pd.DataFrame) -> pd.DataFrame:
     return events
 
 
-# Reihenfolge der Ausgänge (von gut nach schlecht), z. B. für Legenden
-OUTCOMES = ["angekommen", "angekommen unter Druck", "geblockt / umkämpft", "ins Aus / Abseits", "beim Gegner", "unklar"]
-
-
 def add_pass_outcome(events: pd.DataFrame, is_pass: pd.Series) -> pd.DataFrame:
     """Ausgang jedes Passes aus dem Ergebnis, dem Empfänger und dem nächsten Event im Spiel.
 

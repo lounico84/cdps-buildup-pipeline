@@ -12,9 +12,9 @@ from src.visualization.style import (
 )
 
 
-def own_passes(events: pd.DataFrame, squad: str, zones: list[int] | None = None, phases: list[str] | None = None,
-               outcomes: list[str] | None = None, directions: list[str] | None = None) -> pd.DataFrame:
-    """Pässe des Teams mit Ball, gefiltert nach Startzone, Phase, Ausgang und Richtung."""
+def own_passes(events: pd.DataFrame, squad: str, zones: list[int] | None = None,
+               directions: list[str] | None = None) -> pd.DataFrame:
+    """Pässe des Teams mit Ball, gefiltert nach Startzone und Richtung."""
     # Nur eigene Pässe mit Richtung und Ziel
     passes = events[(events.squadName == squad) & events.inPossession & events.passDirection.notna()
                     & events.endAdjCoordinatesX.notna()]
@@ -22,12 +22,8 @@ def own_passes(events: pd.DataFrame, squad: str, zones: list[int] | None = None,
     # Filter nur anwenden, wenn etwas gewählt ist
     if zones:
         passes = passes[passes.startZone.isin(zones)]
-    if phases:
-        passes = passes[passes.phase.isin(phases)]
     if directions:
         passes = passes[passes.passDirection.isin(directions)]
-    if outcomes:
-        passes = passes[passes.passOutcome.isin(outcomes)]
     return passes
 
 

@@ -5,11 +5,8 @@ Bei zu wenigen Daten gibt es statt einer Aussage einen Hinweis.
 
 import pandas as pd
 
-from src.config import (
-    HIGH_PRESS_METRES, LENGTH_BINS, LENGTH_LABELS, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES, PRESSURE_THRESHOLD,
-)
+from src.config import HIGH_PRESS_METRES, LONG_PASS_MIN, MIN_MATCHES, MIN_PASSES
 from src.metrics.buildup import PHASE_LABELS
-from src.metrics.passes import success_by
 
 # Unter so vielen Ballbesitzen oder Pässen wird keine Aussage gemacht
 MIN_COUNT = MIN_PASSES
@@ -80,32 +77,40 @@ def possession_sentence(controlled: pd.DataFrame, squad: str) -> str:
 
 # ---------- Pässe ----------
 
-def pass_metrics(passes: pd.DataFrame) -> list[tuple[str, float, int]]:
-    """Drei Kennzahlen für die Pässe: (Text, Anteil angekommen in %, Anzahl Pässe).
+def zone_pass_sentence(passes: pd.DataFrame, zone: int) -> str:
+    """Satz: In welcher Zone enden die Pässe aus einer Zone, und wie viele davon kommen an?
 
-    Erwartet own_passes() ohne Filter.
+    Erwartet own_passes(zones=[zone]). Zonen ohne Pässe werden nicht genannt.
     """
-    pressured = passes[passes.pressure >= PRESSURE_THRESHOLD]
-    forward = passes[(passes.startZone == 1) & (passes.passDirection == "vorwärts")]
-    return [
-        ("Alle Pässe", percent(passes.passSuccess), len(passes)),
-        (f"Unter Druck (ab {PRESSURE_THRESHOLD})", percent(pressured.passSuccess), len(pressured)),
-        ("Vorwärts aus Zone 1", percent(forward.passSuccess), len(forward)),
-    ]
+    n = len(passes)
+    if n < MIN_COUNT:
+        return f"Für eine Aussage gibt es zu wenige Pässe aus Zone {zone} (nötig sind {MIN_COUNT})."
+
+    # Pro Zielzone: Anteil der Pässe und Anteil angekommen
+    parts = []
+    for end in [1, 2, 3]:
+        ending = passes[passes.endZone == end]
+        if len(ending):
+            parts.append(f"**{share(len(ending) / n)}** in Zone {end} ({share(ending.passSuccess.mean())} kommen an)")
+
+    # Teile mit Komma verbinden, den letzten mit "und"
+    text = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " und " + parts[-1]
+    return f"Von {n} Pässen aus Zone {zone} enden {text}."
 
 
-def length_sentence(passes: pd.DataFrame) -> str:
-    """Satz: Welche Passlänge ist am sichersten, und wie oft kommen lange Bälle an? Erwartet own_passes()."""
-    length = success_by(passes, "passDistance", LENGTH_BINS, LENGTH_LABELS)
-    length = length[length["Pässe"] >= MIN_COUNT]
+def pass_metrics(passes: pd.DataFrame) -> list[tuple[str, float, int]]:
+    """Drei Kennzahlen für die Pässe aus einer Zone: (Text, Anteil angekommen in %, Anzahl Pässe).
+
+    Angekommen in Zone 2, in Zone 3 und lange Bälle ab LONG_PASS_MIN Metern. Erwartet own_passes(zones=[...]).
+    """
+    zone2 = passes[passes.endZone == 2]
+    zone3 = passes[passes.endZone == 3]
     long = passes[passes.passDistance >= LONG_PASS_MIN]
-    if length.empty or len(long) < MIN_COUNT:
-        return f"Für eine Aussage zur Passlänge gibt es zu wenige Pässe (nötig sind {MIN_COUNT})."
-    best = length.loc[length["Erfolg (%)"].idxmax()]
-    # "nur", wenn lange Bälle seltener ankommen als der Durchschnitt
-    only = "nur " if percent(long.passSuccess) < percent(passes.passSuccess) else ""
-    return (f"Am sichersten sind Pässe von **{best.Stufe}**: {best['Erfolg (%)']:.0f}\u00a0% von {best['Pässe']} kommen an. "
-            f"Von {len(long)} Pässen ab {LONG_PASS_MIN} m kommen {only}**{percent(long.passSuccess):.0f}\u00a0%** an.")
+    return [
+        ("In Zone 2", percent(zone2.passSuccess), len(zone2)),
+        ("In Zone 3", percent(zone3.passSuccess), len(zone3)),
+        ("Lange Bälle", percent(long.passSuccess), len(long)),
+    ]
 
 
 # ---------- Ampel ----------
